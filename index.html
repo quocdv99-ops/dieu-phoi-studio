@@ -102,7 +102,7 @@
         </div>
       </div>
       <div class="row" style="gap:6px;">
-        <button id="btnOpenSettings" class="btn">🔑 Cài đặt Gemini AI</button>
+        <button id="btnOpenSettings" class="btn">🔑 AI &amp; 💬 Discord</button>
         <button id="btnQuickRun" class="btn btn-primary">▶ Chạy quy trình 2 tầng</button>
         <button id="btnMeeting" class="btn">🤝 Họp 5 Trưởng Phòng</button>
         <button id="btnTheme" class="btn">🏙️ Tầng 20 Sáng-Kính</button>
@@ -286,16 +286,16 @@
   </section>
 </div>
 
-<!-- MODAL 1: CÀI ĐẶT GEMINI API -->
+<!-- MODAL 1: CÀI ĐẶT GEMINI API & DISCORD WEBHOOK -->
 <div id="settingsModal" class="modal-bg">
-  <div class="modal" style="max-width:520px;">
+  <div class="modal" style="max-width:560px;">
     <div class="row" style="padding:14px 16px;border-bottom:1px solid var(--border);">
-      <strong style="font-size:15px;">🔑 Kết nối Gemini API (Chạy AI thật cho cả 5 Phòng Ban)</strong>
+      <strong style="font-size:15px;">🔑 Kết nối Gemini AI &amp; 💬 Thông báo Discord</strong>
       <button id="btnCloseSettings" class="btn" style="padding:3px 8px;">✕</button>
     </div>
     <div class="modal-body">
       <div class="muted">
-        Lấy API Key miễn phí tại <strong>aistudio.google.com/apikey</strong>. Key chỉ lưu trong trình duyệt của bạn (<span class="mono">localStorage</span>) và gọi trực tiếp Google Gemini API để cả 5 phòng ban &amp; 5 Trưởng phòng làm việc + ký duyệt thật 100%.
+        <strong>1. Gemini API (Chạy AI thật 5 Phòng):</strong> Lấy Key miễn phí tại <strong>aistudio.google.com/apikey</strong>. Key chỉ lưu trong <span class="mono">localStorage</span> trình duyệt máy bạn.
       </div>
       <label class="muted" style="font-weight:600;">Gemini API Key:</label>
       <input id="inputApiKey" type="password" placeholder="AIzaSy..." />
@@ -304,9 +304,20 @@
         <option value="gemini-2.5-flash">gemini-2.5-flash (Nhanh, tiết kiệm — khuyên dùng)</option>
         <option value="gemini-2.5-pro">gemini-2.5-pro (Chuyên sâu kịch bản phức tạp)</option>
       </select>
-      <div class="row" style="justify-content:flex-end;margin-top:6px;">
-        <button id="btnClearKey" class="btn">Xóa Key (về Demo)</button>
-        <button id="btnSaveKey" class="btn btn-primary">Lưu &amp; Kích hoạt AI thật</button>
+
+      <div style="border-top:1px solid var(--border);margin:6px 0;padding-top:10px;" class="muted">
+        <strong>2. Discord Webhook (Nhận thông báo hoàn thành &amp; ký duyệt tự động):</strong> Mở Discord → Bánh răng kênh <span class="mono">#hoan-thanh</span> → <em>Integrations → Webhooks → New Webhook → Copy Webhook URL</em> rồi dán vào đây.
+      </div>
+      <label class="muted" style="font-weight:600;">Discord Webhook URL:</label>
+      <input id="inputDiscordWebhook" type="password" placeholder="https://discord.com/api/webhooks/..." />
+      <div id="discordTestStatus" class="muted" style="font-weight:600;"></div>
+
+      <div class="row" style="justify-content:space-between;margin-top:6px;">
+        <button id="btnTestDiscord" class="btn">🧪 Gửi tin thử về Discord</button>
+        <div class="row" style="gap:6px;">
+          <button id="btnClearKey" class="btn">Xóa cấu hình</button>
+          <button id="btnSaveKey" class="btn btn-primary">Lưu &amp; Kích hoạt</button>
+        </div>
       </div>
     </div>
   </div>
@@ -321,6 +332,7 @@
         <div id="delivSub" class="muted"></div>
       </div>
       <div class="row" style="gap:6px;">
+        <button id="btnSendDelivDiscord" class="btn btn-success">📨 Gửi sang Discord</button>
         <button id="btnCopyAll" class="btn btn-primary">📋 Copy trọn bộ 5 Phòng</button>
         <button id="btnCloseDeliv" class="btn" style="padding:3px 8px;">✕</button>
       </div>
@@ -340,7 +352,8 @@
 
   const geminiConfig = {
     apiKey: (function () { try { return localStorage.getItem('dp_gemini_key') || ''; } catch { return ''; } })(),
-    model: (function () { try { return localStorage.getItem('dp_gemini_model') || 'gemini-2.5-flash'; } catch { return 'gemini-2.5-flash'; } })()
+    model: (function () { try { return localStorage.getItem('dp_gemini_model') || 'gemini-2.5-flash'; } catch { return 'gemini-2.5-flash'; } })(),
+    discordWebhook: (function () { try { return localStorage.getItem('dp_discord_webhook') || ''; } catch { return ''; } })()
   };
 
   const DEPTS = [
@@ -636,7 +649,45 @@
   let dragging = false, moved = false, lx = 0, ly = 0;
   let hitTargets = [];
 
-  function addEvent(entry) { platform.events.unshift({ ts: new Date().toISOString(), ...entry }); if (platform.events.length > 70) platform.events.length = 70; savePlatform(); }
+  async function notifyDiscord(title, description, color = 0x38bdf8, fields = []) {
+    const url = (geminiConfig.discordWebhook || '').trim();
+    if (!url || !url.startsWith('https://')) return false;
+    try {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          username: 'CEO dieu-phoi • Tầng 20',
+          embeds: [{
+            title: String(title).slice(0, 240),
+            description: String(description).slice(0, 3800),
+            color,
+            fields: fields.slice(0, 8),
+            footer: { text: 'DIEU-PHOI SPACE STUDIO • Tầng 20 (5 Phòng Ban — 19 Agent)' },
+            timestamp: new Date().toISOString()
+          }]
+        })
+      });
+      return res.ok;
+    } catch {
+      return false;
+    }
+  }
+
+  function addEvent(entry) {
+    platform.events.unshift({ ts: new Date().toISOString(), ...entry });
+    if (platform.events.length > 70) platform.events.length = 70;
+    savePlatform();
+    if (geminiConfig.discordWebhook && ['ceo_dispatch', 'mgr_approve', 'ceo_pass'].includes(entry.type)) {
+      const col = entry.type === 'ceo_pass' ? 0x22c55e : entry.type === 'mgr_approve' ? 0xf59e0b : 0x38bdf8;
+      const head = entry.type === 'ceo_pass' ? '🎉 HOÀN THÀNH CHIẾN DỊCH (FINAL PASS 5/5)' : entry.type === 'mgr_approve' ? '⭐ TRƯỞNG PHÒNG ĐÃ KÝ DUYỆT → NỘP CEO' : '🚀 CEO PHÁT LỆNH CHIẾN DỊCH MỚI';
+      notifyDiscord(head, entry.msg || '', col, [
+        { name: 'Thẻ', value: entry.card_id || 'LIVE', inline: true },
+        { name: 'Người gửi → Nhận', value: (entry.actor || '') + ' → ' + (entry.target || ''), inline: true },
+        { name: 'Trụ sở 3D Tầng 20', value: 'https://quocdv99-ops.github.io/dieu-phoi-studio/', inline: false }
+      ]);
+    }
+  }
 
   function sendRunner(fromId, toId, col = '#f59e0b') {
     const p = PEOPLE[fromId], src = AGENT_MAP[fromId], dst = AGENT_MAP[toId];
@@ -1499,24 +1550,59 @@
   document.getElementById('btnOpenSettings').onclick = () => {
     document.getElementById('inputApiKey').value = geminiConfig.apiKey;
     document.getElementById('inputModel').value = geminiConfig.model;
+    document.getElementById('inputDiscordWebhook').value = geminiConfig.discordWebhook;
+    document.getElementById('discordTestStatus').textContent = geminiConfig.discordWebhook ? '✅ Đã gắn Discord Webhook — tự động bắn thông báo khi TP/CEO duyệt!' : '';
     document.getElementById('settingsModal').classList.add('open');
   };
   document.getElementById('btnCloseSettings').onclick = () => document.getElementById('settingsModal').classList.remove('open');
+  document.getElementById('btnTestDiscord').onclick = async () => {
+    const url = document.getElementById('inputDiscordWebhook').value.trim();
+    const stEl = document.getElementById('discordTestStatus');
+    if (!url.startsWith('https://')) { stEl.textContent = '⚠️ Vui lòng dán đúng link Discord Webhook bắt đầu bằng https://discord.com/api/webhooks/...'; stEl.style.color = 'var(--warning)'; return; }
+    geminiConfig.discordWebhook = url;
+    stEl.textContent = '⏳ Đang gửi tin thử về Discord...'; stEl.style.color = 'var(--primary)';
+    const ok = await notifyDiscord('👨‍🚀 Kết nối Trụ sở Tầng 20 thành công!', 'CEO **dieu-phoi** và 5 Trưởng phòng (19 Agent AI) đã kết nối với kênh Discord của bạn! Mọi lần ký duyệt phòng và hoàn thành video sẽ báo về đây tự động.', 0x22c55e, [
+      { name: 'Trạng thái', value: '5 Phòng ban • 19 Nhân sự trực tuyến', inline: true },
+      { name: 'Link Văn phòng 3D', value: 'https://quocdv99-ops.github.io/dieu-phoi-studio/', inline: true }
+    ]);
+    stEl.textContent = ok ? '✅ Đã gửi thành công! Mở Discord kiểm tra tin nhắn ngay nhé.' : '❌ Không gửi được — kiểm tra lại Webhook URL xem có bị thiếu ký tự không.';
+    stEl.style.color = ok ? 'var(--success)' : 'var(--danger)';
+  };
   document.getElementById('btnSaveKey').onclick = () => {
     geminiConfig.apiKey = document.getElementById('inputApiKey').value.trim();
     geminiConfig.model = document.getElementById('inputModel').value;
-    try { localStorage.setItem('dp_gemini_key', geminiConfig.apiKey); localStorage.setItem('dp_gemini_model', geminiConfig.model); } catch {}
-    addEvent({ type: 'config', actor: 'dieu-phoi', target: 'all', status: 'done', msg: geminiConfig.apiKey ? 'Kích hoạt Gemini AI thật (' + geminiConfig.model + ') cho 5 Phòng ban (19 Agent)!' : 'Chuyển về Demo Mode.' });
+    geminiConfig.discordWebhook = document.getElementById('inputDiscordWebhook').value.trim();
+    try {
+      localStorage.setItem('dp_gemini_key', geminiConfig.apiKey);
+      localStorage.setItem('dp_gemini_model', geminiConfig.model);
+      localStorage.setItem('dp_discord_webhook', geminiConfig.discordWebhook);
+    } catch {}
+    addEvent({ type: 'config', actor: 'dieu-phoi', target: 'all', status: 'done', msg: (geminiConfig.apiKey ? 'Kích hoạt Gemini AI (' + geminiConfig.model + ')' : 'Demo Mode') + (geminiConfig.discordWebhook ? ' + Đã bật thông báo Discord Webhook!' : '') });
     document.getElementById('settingsModal').classList.remove('open');
     renderUI();
   };
   document.getElementById('btnClearKey').onclick = () => {
-    geminiConfig.apiKey = ''; try { localStorage.removeItem('dp_gemini_key'); } catch {}
+    geminiConfig.apiKey = ''; geminiConfig.discordWebhook = '';
+    try { localStorage.removeItem('dp_gemini_key'); localStorage.removeItem('dp_discord_webhook'); } catch {}
     document.getElementById('inputApiKey').value = '';
+    document.getElementById('inputDiscordWebhook').value = '';
     document.getElementById('settingsModal').classList.remove('open');
     renderUI();
   };
   document.getElementById('btnCloseDeliv').onclick = () => document.getElementById('delivModal').classList.remove('open');
+  document.getElementById('btnSendDelivDiscord').onclick = async () => {
+    const btn = document.getElementById('btnSendDelivDiscord');
+    if (!geminiConfig.discordWebhook) { alert('Hãy bấm nút "🔑 AI & 💬 Discord" và dán Discord Webhook URL trước nhé!'); return; }
+    const card = platform.cards.find((c) => c.id === activeDelivCardId);
+    if (!card || !card.deliverables) return;
+    btn.textContent = '⏳ Đang gửi...';
+    const fields = Object.entries(DELIV_LABELS).filter(([k]) => card.deliverables[k]).map(([k, lbl]) => ({
+      name: lbl, value: String(card.deliverables[k]).slice(0, 950), inline: false
+    }));
+    const ok = await notifyDiscord('📦 HỒ SƠ HOÀN CHỈNH: ' + card.id + ' — ' + card.title, card.metric || 'Đã qua 5 Trưởng phòng ký duyệt!', 0x22c55e, fields);
+    btn.textContent = ok ? '✓ Đã gửi Discord!' : '❌ Lỗi gửi Discord';
+    setTimeout(() => { btn.textContent = '📨 Gửi sang Discord'; }, 2000);
+  };
   document.getElementById('btnCopyAll').onclick = () => {
     const card = platform.cards.find((c) => c.id === activeDelivCardId);
     if (!card || !card.deliverables) return;

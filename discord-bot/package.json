@@ -1,0 +1,16 @@
+{
+  "name": "dieu-phoi-discord-bot",
+  "version": "1.0.0",
+  "description": "Discord Bot 2 chiều cho DIEU-PHOI SPACE STUDIO (5 Phòng ban — 19 Agent AI): /giaoviec, nút Duyệt/Sửa từng phòng & báo hoàn thành.",
+  "type": "module",
+  "main": "bot.mjs",
+  "scripts": {
+    "start": "node bot.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "discord.js": "^14.16.3"
+  }
+}
