@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DIEU-PHOI TECH STUDIO — Văn Phòng 3D 9 Agent &amp; Gemini AI</title>
+<meta name="description" content="Nền tảng quản trị kênh TikTok công nghệ với 9 Agent AI 3D, bảng Kanban đồng bộ, Xem kết quả AI và luồng sự kiện events.jsonl." />
+<style>
+  :root {
+    --bg: #eef2f7; --card: #ffffff; --sub: #f5f7fb; --border: #d8e0ec;
+    --fg: #0f172a; --muted: #475569; --primary: #2563eb; --success: #16a34a; --warning: #d97706; --danger: #dc2626;
+  }
+  [data-theme="night"] {
+    --bg: #070d19; --card: #0f172a; --sub: #162238; --border: #253657;
+    --fg: #f8fafc; --muted: #94a3b8; --primary: #3b82f6; --success: #22c55e; --warning: #f59e0b; --danger: #ef4444;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--fg); line-height: 1.45; }
+  .app { max-width: 1460px; margin: 0 auto; padding: 10px 14px 28px; display: flex; flex-direction: column; gap: 10px; }
+  .topbar { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px 16px; display: flex; flex-direction: column; gap: 10px; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .muted { color: var(--muted); font-size: 12px; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; border: 1px solid var(--border); background: var(--sub); }
+  .p-run  { color: var(--primary); background: rgba(37,99,235,.12); border-color: rgba(37,99,235,.35); }
+  .p-done { color: var(--success); background: rgba(22,163,74,.12); border-color: rgba(22,163,74,.35); }
+  .p-warn { color: var(--warning); background: rgba(217,119,6,.14); border-color: rgba(217,119,6,.4); }
+  .tabs { display: flex; align-items: center; gap: 4px; border-top: 1px solid var(--border); padding-top: 8px; overflow-x: auto; }
+  .tab { cursor: pointer; border: none; background: transparent; color: var(--muted); font-size: 13px; font-weight: 600; padding: 7px 13px; border-radius: 9px; white-space: nowrap; }
+  .tab:hover { background: var(--sub); color: var(--fg); }
+  .tab.active { background: rgba(37,99,235,.12); color: var(--primary); }
+  .btn { cursor: pointer; border: 1px solid var(--border); background: var(--sub); color: var(--fg); padding: 6px 11px; border-radius: 9px; font-size: 12px; font-weight: 600; }
+  .btn:hover { border-color: var(--primary); }
+  .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; }
+  .view { display: none; }
+  .view.active { display: block; }
+
+  .stage-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 10px; }
+  .stage-wrap { position: relative; width: 100%; height: 540px; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); }
+  @media (max-width: 700px) { .stage-wrap { height: 420px; } }
+  canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+  canvas:active { cursor: grabbing; }
+  .hud-tl { position: absolute; top: 12px; left: 12px; display: flex; flex-wrap: wrap; gap: 6px; max-width: 66%; }
+  .hud-tr { position: absolute; top: 12px; right: 12px; display: flex; gap: 6px; }
+  .hud-bot { position: absolute; bottom: 10px; left: 12px; right: 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; pointer-events: none; }
+  .hud-bot > * { pointer-events: auto; }
+  .room-popup { position: absolute; width: 262px; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; box-shadow: 0 18px 40px rgba(15,23,42,.24); z-index: 10; display: none; }
+  .room-popup.open { display: block; }
+  .pop-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; flex-wrap: nowrap; }
+  .pop-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 9px 0; }
+  .pop-stat { background: var(--sub); border: 1px solid var(--border); border-radius: 9px; padding: 6px 9px; }
+  .pop-stat .val { font-size: 16px; font-weight: 800; font-family: ui-monospace, monospace; }
+
+  .modal-bg { position: fixed; inset: 0; background: rgba(2,6,23,.58); display: none; align-items: center; justify-content: center; z-index: 50; padding: 14px; }
+  .modal-bg.open { display: flex; }
+  .modal { background: var(--card); border: 1px solid var(--border); border-radius: 16px; width: 100%; max-width: 780px; max-height: 85vh; overflow: hidden; display: flex; flex-direction: column; }
+  .modal-body { padding: 14px 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+  .deliv-pre { background: var(--sub); border: 1px solid var(--border); border-radius: 10px; padding: 12px; font-size: 13px; white-space: pre-wrap; line-height: 1.55; max-height: 360px; overflow-y: auto; }
+
+  .kanban { display: grid; grid-template-columns: repeat(5, minmax(220px, 1fr)); gap: 10px; overflow-x: auto; padding-bottom: 6px; }
+  .k-col { background: var(--sub); border: 1px solid var(--border); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 8px; min-height: 380px; }
+  .k-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
+  .grid2 { display: grid; grid-template-columns: 1.5fr 1fr; gap: 12px; }
+  @media (max-width: 900px) { .grid2 { grid-template-columns: 1fr; } }
+  input, select { background: var(--sub); color: var(--fg); border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px; font-size: 13px; font-family: inherit; }
+  .log-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .log-table th, .log-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+</style>
+</head>
+<body data-theme="day">
+<div class="app">
+  <header class="topbar">
+    <div class="row">
+      <div>
+        <div class="row" style="justify-content:flex-start; gap:8px;">
+          <span class="pill p-run">● 9 Agent Studio</span>
+          <strong style="font-size:16px;">DIEU-PHOI TECH STUDIO • Đội Ngũ 9 Agent TikTok Công Nghệ</strong>
+          <span id="aiModeBadge" class="pill p-warn">⚡ Demo Mode (Bấm 🔑 để nối Gemini AI)</span>
+        </div>
+        <div class="muted" style="margin-top:3px;">
+          Dữ liệu Kanban, thảo luận &amp; sản phẩm AI tự động lưu trên trình duyệt của bạn. Gắn Gemini API Key để cả 9 phòng viết Kịch bản, Affiliate, Kiểm duyệt, Prompt AI, CapCut &amp; SEO thật 100%!
+        </div>
+      </div>
+      <div class="row" style="gap:6px;">
+        <button id="btnOpenSettings" class="btn">🔑 Cài đặt Gemini AI</button>
+        <button id="btnQuickRun" class="btn btn-primary">▶ Giao dự án mới</button>
+        <button id="btnMeeting" class="btn">🤝 Họp 9 Agent</button>
+        <button id="btnTheme" class="btn">🏢 Sáng kiến trúc</button>
+      </div>
+    </div>
+
+    <nav class="tabs">
+      <button class="tab active" data-tab="office">🏢 Văn phòng 3D (9 Phòng)</button>
+      <button class="tab" data-tab="overview">📊 Tổng quan &amp; Thảo luận AI</button>
+      <button class="tab" data-tab="kanban">🗂️ Lịch nội dung (Kanban)</button>
+      <button class="tab" data-tab="strategy">🎯 Đội ngũ 9 Agent</button>
+      <button class="tab" data-tab="events">⚡ Luồng events.jsonl</button>
+    </nav>
+  </header>
+
+  <section id="view-office" class="view active">
+    <div class="stage-card">
+      <div class="stage-wrap">
+        <canvas id="office3d"></canvas>
+        <div class="hud-tl">
+          <span class="pill" style="background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(6px);">
+            Sức khỏe: <strong id="hudHealth" class="mono" style="color:var(--success)">91/100</strong>
+          </span>
+          <span id="hudActiveCount" class="pill p-run" style="backdrop-filter:blur(6px);">Đang bật: 9/9 phòng</span>
+          <span id="hudWarnCount" class="pill p-warn" style="backdrop-filter:blur(6px);">Quality Gate: 1 chờ duyệt</span>
+        </div>
+        <div class="hud-tr">
+          <button id="btnSprint" class="btn btn-primary">🏃 Chạy giao hồ sơ</button>
+          <button id="btnZoomOut" class="btn">−</button>
+          <button id="btnZoomIn" class="btn">+</button>
+          <button id="btnResetCam" class="btn">Góc chuẩn</button>
+        </div>
+        <div id="roomPopup" class="room-popup">
+          <div class="pop-head">
+            <div>
+              <strong id="popTitle" style="font-size:14px;">Phòng Biên Kịch</strong>
+              <div id="popSub" class="muted" style="color:var(--success);font-weight:600;">● Đang hoạt động</div>
+            </div>
+            <button id="popClose" class="btn" style="padding:2px 7px;flex-shrink:0;">✕</button>
+          </div>
+          <div class="pop-grid">
+            <div class="pop-stat"><div class="muted">Tổng việc</div><div id="popTotal" class="val">0</div></div>
+            <div class="pop-stat"><div class="muted">Đang xử lý</div><div id="popDoing" class="val" style="color:var(--primary)">0</div></div>
+            <div class="pop-stat"><div class="muted">Hoàn thành</div><div id="popDone" class="val" style="color:var(--success)">0</div></div>
+            <div class="pop-stat"><div class="muted">Chờ QG 5/5</div><div id="popWarn" class="val" style="color:var(--warning)">0</div></div>
+          </div>
+          <div id="popTask" class="muted" style="margin-bottom:10px;line-height:1.4;"></div>
+          <div class="row" style="gap:6px;">
+            <button id="popOpenKanban" class="btn btn-primary" style="flex:1;">Mở lọc Kanban ›</button>
+            <button id="popSendRunner" class="btn">🏃 Giao việc</button>
+          </div>
+        </div>
+        <div class="hud-bot"><div id="bottomRoomPills" class="row" style="gap:5px;"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-overview" class="view">
+    <div class="grid2">
+      <div class="card">
+        <div class="row">
+          <div>
+            <strong style="font-size:15px;">Thảo luận điều hành cùng CEO dieu-phoi</strong>
+            <div class="muted">Khi đã gắn Gemini API Key, CEO dieu-phoi sẽ trả lời thật dựa trên tình hình 9 phòng ban!</div>
+          </div>
+          <span class="pill p-done">Tự động lưu</span>
+        </div>
+        <div id="chatList" style="display:flex;flex-direction:column;gap:8px;margin:12px 0;max-height:360px;overflow-y:auto;"></div>
+        <div class="row" style="gap:8px;">
+          <input id="chatInput" type="text" placeholder="Nhập chỉ đạo cho Giám đốc dieu-phoi..." style="flex:1;" />
+          <button id="btnSendChat" class="btn btn-primary">Gửi chỉ đạo</button>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div class="card">
+          <strong style="font-size:15px;">Tóm tắt vận hành 9 Phòng Ban</strong>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;">
+            <div class="pop-stat"><div class="muted">Điểm sức khỏe</div><div id="ovHealth" class="val" style="color:var(--success);font-size:24px;">91</div></div>
+            <div class="pop-stat"><div class="muted">Tổng thẻ video</div><div id="ovCards" class="val" style="font-size:24px;">5</div></div>
+            <div class="pop-stat"><div class="muted">PASS Quality Gate</div><div id="ovDone" class="val" style="color:var(--success);font-size:24px;">1</div></div>
+            <div class="pop-stat"><div class="muted">Sự kiện events.jsonl</div><div id="ovEvents" class="val" style="color:var(--primary);font-size:24px;">5</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <strong style="font-size:14px;">Giao dự án video mới cho 9 Agent chạy trọn bộ A→Z</strong>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px;">
+            <input id="ovTitle" type="text" value="Review Tai nghe Edifier Lolli Spark (1,5tr): Có đáng chốt sale 12.12?" />
+            <button id="btnOvDispatch" class="btn btn-primary">▶ Phát lệnh 9 Agent sản xuất &amp; xem Văn phòng 3D</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-kanban" class="view">
+    <div class="card">
+      <div class="row" style="margin-bottom:12px;">
+        <div>
+          <strong style="font-size:15px;">Bảng Kanban 5 Khâu — Bấm "📄 Xem kết quả" trên từng thẻ để đọc trọn bộ giao phẩm!</strong>
+          <div class="muted">Mọi thay đổi được lưu tự động và đồng bộ trực tiếp với Văn phòng 3D.</div>
+        </div>
+        <div class="row" style="gap:6px;">
+          <span id="kanbanFilterBadge" class="pill" style="display:none;"></span>
+          <button id="btnClearFilter" class="btn" style="display:none;">Hiện tất cả</button>
+          <input id="newCardInput" type="text" placeholder="Thêm nhanh ý tưởng video..." style="width:220px;" />
+          <button id="btnAddCard" class="btn btn-primary">+ Thêm thẻ</button>
+        </div>
+      </div>
+      <div id="kanbanBoard" class="kanban"></div>
+    </div>
+  </section>
+
+  <section id="view-strategy" class="view">
+    <div class="card">
+      <div class="row" style="margin-bottom:10px;">
+        <div>
+          <strong style="font-size:15px;">Biên Chế 9 Agent (<span class="mono">dieu-phoi</span> &amp; 8 Phòng Ban Chuyên Môn)</strong>
+          <div class="muted">Quality Gate 5 tiêu chí: Thông số thật • Hook 3s • Sạch Chính sách TikTok Shop • Khớp CapCut/AI • Đủ Affiliate &amp; SEO.</div>
+        </div>
+        <button id="btnResetDemo" class="btn">↻ Khôi phục dữ liệu mẫu</button>
+      </div>
+      <div id="teamGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;"></div>
+    </div>
+  </section>
+
+  <section id="view-events" class="view">
+    <div class="card">
+      <div class="row" style="margin-bottom:10px;">
+        <div>
+          <strong style="font-size:15px;">Luồng Sự Kiện <span class="mono" style="color:var(--primary)">events.jsonl</span></strong>
+          <div class="muted">Ghi nhận mọi hoạt động chuyển giao, họp 9 Agent và duyệt Quality Gate của công ty.</div>
+        </div>
+        <button id="btnExportJsonl" class="btn btn-primary">⬇ Tải file events.jsonl</button>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="log-table">
+          <thead><tr><th>Thời gian</th><th>Loại</th><th>Agent gửi</th><th>Đích</th><th>Thẻ</th><th>Trạng thái</th><th>Nội dung sự kiện</th></tr></thead>
+          <tbody id="eventsTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div id="settingsModal" class="modal-bg">
+  <div class="modal" style="max-width:520px;">
+    <div class="row" style="padding:14px 16px;border-bottom:1px solid var(--border);">
+      <strong style="font-size:15px;">🔑 Kết nối Gemini API (Chạy 9 Agent AI thật)</strong>
+      <button id="btnCloseSettings" class="btn" style="padding:3px 8px;">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="muted">
+        Lấy API Key miễn phí tại <strong>aistudio.google.com/apikey</strong>. Key chỉ lưu trong trình duyệt trên máy bạn (<span class="mono">localStorage</span>) và gọi trực tiếp Google Gemini API.
+      </div>
+      <label class="muted" style="font-weight:600;">Gemini API Key:</label>
+      <input id="inputApiKey" type="password" placeholder="AIzaSy..." />
+      <label class="muted" style="font-weight:600;">Model Gemini:</label>
+      <select id="inputModel">
+        <option value="gemini-2.5-flash">gemini-2.5-flash (Nhanh, tiết kiệm — khuyên dùng)</option>
+        <option value="gemini-2.5-pro">gemini-2.5-pro (Chuyên sâu kịch bản phức tạp)</option>
+      </select>
+      <div class="row" style="justify-content:flex-end;margin-top:6px;">
+        <button id="btnClearKey" class="btn">Xóa Key (về Demo)</button>
+        <button id="btnSaveKey" class="btn btn-primary">Lưu &amp; Kích hoạt AI thật</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="delivModal" class="modal-bg">
+  <div class="modal">
+    <div class="row" style="padding:14px 16px;border-bottom:1px solid var(--border);">
+      <div>
+        <strong id="delivTitle" style="font-size:15px;">Kết quả sản xuất của đội 9 Agent</strong>
+        <div id="delivSub" class="muted"></div>
+      </div>
+      <div class="row" style="gap:6px;">
+        <button id="btnCopyAll" class="btn btn-primary">📋 Copy trọn bộ</button>
+        <button id="btnCloseDeliv" class="btn" style="padding:3px 8px;">✕</button>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div id="delivTabs" class="row" style="justify-content:flex-start;gap:5px;"></div>
+      <div id="delivContent" class="deliv-pre"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const STORAGE_KEY = 'dieu_phoi_studio_v9_state';
+  const canvas = document.getElementById('office3d');
+  const ctx = canvas.getContext('2d');
+  function nowHM() { return new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }); }
+
+  const geminiConfig = {
+    apiKey: (function () { try { return localStorage.getItem('dp_gemini_key') || ''; } catch { return ''; } })(),
+    model: (function () { try { return localStorage.getItem('dp_gemini_model') || 'gemini-2.5-flash'; } catch { return 'gemini-2.5-flash'; } })()
+  };
+
+  const AGENT_PROMPTS = {
+    'dieu-phoi': 'Bạn là Giám đốc Điều phối (dieu-phoi) của DIEU-PHOI TECH STUDIO gồm 9 agent làm kênh TikTok review công nghệ tại Việt Nam. Trả lời ngắn gọn, rõ ràng, thực chiến bằng tiếng Việt, chia việc đúng 8 phòng chuyên môn.',
+    trend: 'Bạn là tiktok-tech-trend-researcher. Viết Trend Brief ngắn gọn bằng tiếng Việt (tối đa 160 từ): 1) Góc nhìn viral/tranh luận, 2) 3 điểm thông số/giá bán cần nhấn mạnh (không bịa số nếu chưa chắc), 3) Tệp người xem mục tiêu.',
+    script: 'Bạn là tiktok-tech-scriptwriter. Viết kịch bản TikTok review công nghệ 45–55 giây tự nhiên, không văn mẫu, gồm: 3 Hook A/B/C (3 giây đầu), Lời thoại chia mốc giây, Câu hỏi kéo comment.',
+    affiliate: 'Bạn là tiktok-tech-affiliate-closer. Viết gói chuyển đổi TikTok Shop tự nhiên không bóp view (tối đa 140 từ): 1) CTA mềm hướng về giỏ hàng góc trái, 2) Comment ghim bóc deal, 3) 2 phụ kiện bán kèm.',
+    policy: 'Bạn là tiktok-tech-policy-guard. Rà soát kịch bản & CTA theo chính sách TikTok/TikTok Shop: chấm PASS hoặc SỬA NHẸ, liệt kê từ cấm/rủi ro cần tránh và câu thay thế an toàn.',
+    visual: 'Bạn là tiktok-tech-visual-ai-artist. Thiết kế nhanh gói hình ảnh AI: 1) Prompt Thumbnail 9:16 (tiếng Anh), 2) Spec Card 4 dòng dễ đọc, 3) 3 Prompt ảnh/video B-roll AI (tiếng Anh) gắn mốc giây.',
+    director: 'Bạn là tiktok-tech-video-director. Chuyển kịch bản thành bảng quay dựng CapCut 9:16 nhịp 2–4s/cảnh (Mốc giây | Góc quay/B-roll | Text Overlay <= 6 từ | Hiệu ứng/Âm thanh CapCut).',
+    seo: 'Bạn là tiktok-tech-seo-publisher. Tạo gói đăng bài chuẩn TikTok Search SEO: 1) Từ khóa chính & 3 từ khóa phụ, 2) 3 Cover Text (3–5 từ), 3) Caption 2 dòng + 6 hashtag 3 tầng, 4) Khung giờ vàng VN.'
+  };
+
+  async function callGemini(agentId, userPrompt) {
+    if (!geminiConfig.apiKey) return null;
+    const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(geminiConfig.model) + ':generateContent?key=' + encodeURIComponent(geminiConfig.apiKey);
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        system_instruction: { parts: [{ text: AGENT_PROMPTS[agentId] || AGENT_PROMPTS['dieu-phoi'] }] },
+        contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
+        generationConfig: { temperature: 0.7, maxOutputTokens: 700 }
+      })
+    });
+    if (!res.ok) { const t = await res.text().catch(() => ''); throw new Error('Gemini HTTP ' + res.status + ': ' + t.slice(0, 160)); }
+    const data = await res.json();
+    return data?.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('\n').trim() || '(Không có nội dung)';
+  }
+
+  function defaultPlatform() {
+    return {
+      project: { health_score: 91, meeting_active: false },
+      cards: [
+        {
+          id: 'CARD-01', title: 'Xiaomi 18 (từ 21,5tr) — Đôi Leica 200MP: Khoan FOMO!', stage: 'done', owner: 'seo', priority: 'Cao', metric: '57s • Đủ 7/7 giao phẩm • PASS 5/5',
+          deliverables: {
+            trend: '• Góc viral: Phân tích nghịch lý camera Leica 200MP nhưng mức giá 21,5tr đang đối đầu trực tiếp flagship cũ.\n• Tệp xem: Người dùng nâng cấp máy chụp ảnh dịp Tết.',
+            script: '• Hook A (00:00–00:03): "21 triệu rưỡi cho cặp camera Leica 200MP — khoan đặt cọc nếu bạn chưa xem 3 điểm này!"\n• Thân bài (00:03–00:45): So nhanh zoom 3x, nhiệt độ khi quay 4K60 và thời lượng pin thật.\n• Kết (00:45–00:57): Chốt rõ ai nên mua / ai nên chờ giảm giá.',
+            affiliate: '• CTA mềm (00:48): "Mình gắn đúng gian hàng chính hãng kèm bộ sạc nhanh ở góc trái để bạn tự đối chiếu mã giảm hôm nay."\n• Comment ghim: "Bản 12/256GB đủ dùng nhất cho quay TikTok, nhớ áp voucher sàn ở giỏ hàng góc trái!"',
+            policy: '• Kết luận: PASS 5/5 (Sạch chính sách TikTok Shop)\n• Đã thay "rẻ nhất phân khúc" → "mức giá dễ tiếp cận hơn mặt bằng flagship".\n• Nhạc nền: Commercial Music Library.',
+            visual: '• Thumbnail 9:16: Macro shot of sleek flagship smartphone dual Leica camera module, cyan & amber rim light, dark minimal studio backdrop, space at top for bold Vietnamese title.\n• Spec Card: 4 dòng Camera / Chip / Pin / Mức giá.',
+            director: '• 00:00–00:03: Cận cảnh cụm camera xoay chậm + Text "21,5TR: KHOAN FOMO!" + Whoosh.\n• 00:03–00:25: Cắt nhịp 2.5s xen kẽ B-roll AI & ảnh chụp mẫu.\n• 00:25–00:45: Hiện Spec Card 4 dòng bên trái.\n• 00:45–00:57: Quay trực diện chốt CTA giỏ hàng góc trái.',
+            seo: '• Từ khóa chính: review xiaomi 18\n• Cover Text: "XIAOMI 18: KHOAN MUA!" / "21,5TR CÓ ĐÁNG?"\n• Caption: Review nhanh Xiaomi 18 camera Leica 200MP — bạn chọn bản thường hay chờ bản Pro? #reviewxiaomi18 #xiaomi18 #reviewcongnghe #techreviewvn #tiktokshop #dienthoai\n• Giờ vàng: 19:45 tối nay.'
+          }
+        },
+        { id: 'CARD-02', title: 'Edifier Lolli Spark (1,5tr) vs JBL Tune Buds 2 (1,89tr)', stage: 'script',   owner: 'affiliate', priority: 'Gấp 12.12', metric: 'Đang ghép CTA Affiliate + Script', deliverables: {} },
+        { id: 'CARD-03', title: 'Apple MacBook Neo (2026) — Gần 22tr vẫn RAM 8GB?',        stage: 'director', owner: 'visual',    priority: 'Cao',       metric: 'Họa sĩ AI + CapCut đang dựng',     deliverables: {} },
+        { id: 'CARD-04', title: 'Nghịch lý 12.12: AirPods 5 rẻ hơn AirPods 4 ANC',         stage: 'trend',    owner: 'trend',     priority: 'Trung bình',metric: '3,39tr vs 3,79tr • Bóc deal',      deliverables: {} },
+        { id: 'CARD-05', title: 'Pin sạc dự phòng cáp rút sale ~506k: Đáng chốt Noel?',    stage: 'qg',       owner: 'policy',    priority: 'Cần duyệt', metric: 'Kiểm duyệt Chính sách đang rà',    deliverables: {} }
+      ],
+      discussions: [
+        { actor: 'dieu-phoi', role: 'Giám đốc Điều phối', time: '10:05', text: 'Chào mừng 4 phòng ban mới (Affiliate, Kiểm duyệt Chính sách, Họa sĩ AI, SEO & Đăng bài) gia nhập DIEU-PHOI TECH STUDIO! Toàn đội hiện có 9 agent đồng bộ 100%.' },
+        { actor: 'policy',    role: 'Phòng Kiểm duyệt',   time: '10:09', text: 'Đã kích hoạt bộ lọc 5 lớp TikTok Shop! Thẻ CARD-01 (Xiaomi 18) đã PASS sạch từ cấm, đang rà tiếp CARD-05.' },
+        { actor: 'affiliate', role: 'Phòng Affiliate',    time: '10:12', text: 'Đã chuẩn bị CTA mềm & comment ghim bóc deal 12.12 cho Edifier Lolli Spark (1,5tr) để ghép với Phòng Biên Kịch.' },
+        { actor: 'seo',       role: 'Phòng SEO & Đăng',   time: '10:15', text: 'Đã chốt gói TikTok Search SEO + Cover Text cho Xiaomi 18, khung giờ vàng đăng bài là 19:45 tối nay.' }
+      ],
+      agents: [
+        { id: 'dieu-phoi', code: 'dieu-phoi',                    name: 'Giám Đốc dieu-phoi', dept: 'Điều Hành & Quality Gate',      status: 'running', progress_pct: 88, task: 'Điều phối 8 phòng chuyên môn & duyệt Quality Gate 5/5.' },
+        { id: 'trend',     code: 'tiktok-tech-trend-researcher', name: 'NV Săn Trend',       dept: 'Phòng R&D Xu Hướng',            status: 'done',    progress_pct: 100, task: 'Xác minh giá VN & săn deal công nghệ 12.12.' },
+        { id: 'script',    code: 'tiktok-tech-scriptwriter',     name: 'NV Biên Kịch',       dept: 'Phòng Kịch Bản & Hook',         status: 'running', progress_pct: 76, task: 'Viết lời thoại 55s & 3 Hook A/B/C cho Edifier.' },
+        { id: 'affiliate', code: 'tiktok-tech-affiliate-closer', name: 'NV Affiliate Shop',  dept: 'Phòng Giỏ Hàng & Chốt Đơn',     status: 'running', progress_pct: 82, task: 'Viết CTA mềm không bóp view & comment ghim deal 12.12.' },
+        { id: 'policy',    code: 'tiktok-tech-policy-guard',     name: 'NV Kiểm Duyệt',      dept: 'Phòng Chính Sách & Bản Quyền',  status: 'revision',progress_pct: 70, task: 'Quét từ cấm TikTok Shop & nhạc bản quyền thẻ CARD-05.' },
+        { id: 'visual',    code: 'tiktok-tech-visual-ai-artist', name: 'Họa Sĩ AI',          dept: 'Phòng Thumbnail & B-roll AI',   status: 'running', progress_pct: 74, task: 'Tạo prompt Thumbnail 9:16 & Spec Card cho MacBook Neo.' },
+        { id: 'director',  code: 'tiktok-tech-video-director',   name: 'Đạo Diễn CapCut',    dept: 'Studio Quay Dựng 9:16',         status: 'running', progress_pct: 68, task: 'Dựng Timeline CapCut nhịp 2–4s khớp B-roll AI.' },
+        { id: 'seo',       code: 'tiktok-tech-seo-publisher',    name: 'NV SEO & Đăng Bài',  dept: 'Phòng TikTok Search SEO',       status: 'done',    progress_pct: 95, task: 'Hoàn tất Caption, Hashtag 3 tầng & Cover Text Xiaomi 18.' },
+        { id: 'analyst',   code: 'tiktok-tech-channel-analyst',  name: 'NV Phân Tích',       dept: 'Phòng Dữ Liệu & KPI',           status: 'running', progress_pct: 90, task: 'Soi Retention 3s (>72%) & GPM giỏ hàng gửi Feedback Loop.' }
+      ],
+      events: [
+        { ts: '2026-12-13T10:22:00Z', type: 'roster_expand', actor: 'dieu-phoi', target: 'all',      card_id: 'STUDIO',  status: 'done',     msg: 'Tuyển đủ 9 Agent chuyên môn & nâng Quality Gate lên 5 tiêu chí' },
+        { ts: '2026-12-13T10:19:00Z', type: 'quality_gate',  actor: 'policy',    target: 'dieu-phoi',card_id: 'CARD-05', status: 'revision', msg: 'Đang rà từ cấm TikTok Shop & nhạc bản quyền cho thẻ pin sạc dự phòng' },
+        { ts: '2026-12-13T10:15:30Z', type: 'handoff',       actor: 'affiliate', target: 'script',   card_id: 'CARD-02', status: 'done',     msg: 'Bàn giao CTA giỏ hàng TikTok Shop & comment ghim Edifier Lolli Spark' },
+        { ts: '2026-12-13T10:12:00Z', type: 'handoff',       actor: 'visual',    target: 'director', card_id: 'CARD-03', status: 'done',     msg: 'Bàn giao Prompt Thumbnail 9:16 & Spec Card MacBook Neo sang CapCut AI' },
+        { ts: '2026-12-13T10:08:00Z', type: 'task_done',     actor: 'seo',       target: 'dieu-phoi',card_id: 'CARD-01', status: 'done',     msg: 'Hoàn tất trọn bộ 7/7 giao phẩm & PASS 5/5 cho Xiaomi 18' }
+      ]
+    };
+  }
+
+  let platform = (function () {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) return JSON.parse(saved);
+    } catch {}
+    return defaultPlatform();
+  })();
+
+  function savePlatform() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(platform)); } catch {} }
+
+  const ROOMS = [
+    { id: 'dieu-phoi', x:  0.0,  z: -2.85, seatX:  0.0,  seatZ: -2.35, stage: 'qg',       accent: '#2563eb', suit: '#1e3a8a', shirt: '#eff6ff', tie: '#ef4444', pants: '#0f172a', skin: '#ffdbac', hair: '#18181b', style: 'ceo',     short: 'CEO dieu-phoi',  zone: 'Điều hành & QG 5/5', elevated: true },
+    { id: 'trend',     x: -4.15, z: -2.45, seatX: -4.15, seatZ: -1.92, stage: 'trend',    accent: '#0891b2', suit: '#0e7490', shirt: '#ecfeff', tie: null,      pants: '#1e293b', skin: '#f8d5b0', hair: '#451a03', style: 'headset', short: 'Săn Trend',      zone: 'R&D & Xu hướng' },
+    { id: 'script',    x:  4.15, z: -2.45, seatX:  4.15, seatZ: -1.92, stage: 'script',   accent: '#9333ea', suit: '#7e22ce', shirt: '#faf5ff', tie: null,      pants: '#1e293b', skin: '#ffe0bd', hair: '#3b1c32', style: 'bob',     short: 'Biên Kịch',      zone: 'Kịch bản & 3 Hook' },
+    { id: 'affiliate', x: -4.15, z:  0.35, seatX: -4.15, seatZ:  0.88, stage: 'script',   accent: '#ec4899', suit: '#be185d', shirt: '#fdf2f8', tie: null,      pants: '#1e293b', skin: '#fde2c4', hair: '#500724', style: 'bob',     short: 'Affiliate Shop', zone: 'Giỏ hàng & Chốt đơn' },
+    { id: 'policy',    x:  4.15, z:  0.35, seatX:  4.15, seatZ:  0.88, stage: 'qg',       accent: '#dc2626', suit: '#991b1b', shirt: '#fef2f2', tie: '#facc15', pants: '#0f172a', skin: '#f5cfa0', hair: '#18181b', style: 'glasses', short: 'Kiểm Duyệt',     zone: 'Chính sách & Từ cấm' },
+    { id: 'visual',    x: -4.15, z:  2.95, seatX: -4.15, seatZ:  3.45, stage: 'director', accent: '#d97706', suit: '#b45309', shirt: '#fffbeb', tie: null,      pants: '#1e293b', skin: '#ffdbac', hair: '#78350f', style: 'cap',     short: 'Họa Sĩ AI',      zone: 'Thumbnail & B-roll AI' },
+    { id: 'seo',       x: -1.55, z:  2.95, seatX: -1.55, seatZ:  3.45, stage: 'done',     accent: '#4f46e5', suit: '#3730a3', shirt: '#eef2ff', tie: null,      pants: '#0f172a', skin: '#f8d5b0', hair: '#1e1b4b', style: 'glasses', short: 'SEO & Đăng',     zone: 'TikTok Search SEO' },
+    { id: 'analyst',   x:  1.55, z:  2.95, seatX:  1.55, seatZ:  3.45, stage: 'done',     accent: '#059669', suit: '#047857', shirt: '#ecfdf5', tie: null,      pants: '#0f172a', skin: '#f5cfa0', hair: '#27272a', style: 'glasses', short: 'Phân Tích',      zone: 'Dữ liệu & KPI' },
+    { id: 'director',  x:  4.15, z:  2.95, seatX:  4.15, seatZ:  3.45, stage: 'director', accent: '#ea580c', suit: '#c2410c', shirt: '#fff7ed', tie: null,      pants: '#1e293b', skin: '#f1c27d', hair: '#171717', style: 'cap',     short: 'CapCut AI',      zone: 'Quay dựng 9:16' }
+  ];
+  const ROOM_MAP = Object.fromEntries(ROOMS.map((r) => [r.id, r]));
+  const STAGES = [
+    { key: 'trend', title: '1. Săn Trend' },
+    { key: 'script', title: '2. Biên kịch + Affiliate' },
+    { key: 'qg', title: '3. Kiểm duyệt QG 5/5' },
+    { key: 'director', title: '4. Họa sĩ AI + CapCut' },
+    { key: 'done', title: '5. SEO & Sẵn sàng đăng' }
+  ];
+  const DELIV_LABELS = { trend: '1. Săn Trend', script: '2. Biên Kịch', affiliate: '3. Affiliate Shop', policy: '4. Kiểm Duyệt', visual: '5. Họa Sĩ AI', director: '6. CapCut AI', seo: '7. SEO & Đăng' };
+  const ST_LABEL = { running: 'Đang chạy', done: 'Hoàn thành', waiting: 'Chờ việc', revision: 'Đang duyệt' };
+
+  const NEIGHBORS = [
+    { x: -10.2, z: -7.6, dx: 3.4, dy: 6.4, dz: 3.0, dTop: '#e2e8f0', dL: '#cbd5e1', dR: '#94a3b8', nTop: '#1e293b', nL: '#0f172a', nR: '#1e293b', win: '#fde68a' },
+    { x:  -4.6, z: -8.2, dx: 4.0, dy: 8.2, dz: 2.8, dTop: '#f1f5f9', dL: '#dbeafe', dR: '#93c5fd', nTop: '#172554', nL: '#0f172a', nR: '#1e3a8a', win: '#93c5fd' },
+    { x:   1.6, z: -8.1, dx: 3.8, dy: 6.8, dz: 3.0, dTop: '#f8fafc', dL: '#e2e8f0', dR: '#cbd5e1', nTop: '#334155', nL: '#1e293b', nR: '#0f172a', win: '#fed7aa' },
+    { x:   7.4, z: -7.6, dx: 3.4, dy: 7.5, dz: 3.0, dTop: '#ecfeff', dL: '#cffafe', dR: '#a5f3fc', nTop: '#164e63', nL: '#083344', nR: '#155e75', win: '#a5f3fc' },
+    { x: -10.4, z: -2.2, dx: 2.8, dy: 5.2, dz: 3.2, dTop: '#fef3c7', dL: '#fde68a', dR: '#fcd34d', nTop: '#7c2d12', nL: '#431407', nR: '#9a3412', win: '#fef08a' },
+    { x: -10.4, z:  2.6, dx: 2.8, dy: 5.8, dz: 2.8, dTop: '#f1f5f9', dL: '#cbd5e1', dR: '#94a3b8', nTop: '#1e293b', nL: '#0f172a', nR: '#334155', win: '#bfdbfe' }
+  ];
+  const TREES = [
+    { x: -6.2, z: 5.1, s: 1.0 }, { x: -2.2, z: 5.1, s: 0.95 }, { x: 2.2, z: 5.1, s: 1.05 }, { x: 5.8, z: 5.1, s: 1.0 },
+    { x: -7.0, z: 8.7, s: 1.1 }, { x: -2.6, z: 8.7, s: 1.0 },  { x: 1.8, z: 8.7, s: 1.15 }, { x: 5.8, z: 8.7, s: 1.0 },
+    { x: 6.4,  z: 1.2, s: 0.95 },{ x: 6.4,  z: -2.6, s: 1.05 },
+    { x: -6.8, z: -2.6, s: 1.15 },{ x: -7.0, z: 1.0, s: 1.05 }, { x: -6.8, z: 3.4, s: 1.1 }
+  ];
+  const CARS = [
+    { axis: 'x', pos: -10.5, lane: 6.25, dir:  1, speed: 3.3, len: 1.25, wid: 0.64, h: 0.36, body: '#ef4444', roof: '#fca5a5' },
+    { axis: 'x', pos:  -1.5, lane: 6.25, dir:  1, speed: 2.8, len: 1.32, wid: 0.66, h: 0.38, body: '#eab308', roof: '#fef08a' },
+    { axis: 'x', pos:   6.8, lane: 6.25, dir:  1, speed: 3.0, len: 1.48, wid: 0.68, h: 0.54, body: '#ffffff', roof: '#cbd5e1' },
+    { axis: 'x', pos:   9.6, lane: 7.55, dir: -1, speed: 3.5, len: 1.25, wid: 0.64, h: 0.36, body: '#3b82f6', roof: '#93c5fd' },
+    { axis: 'x', pos:   0.8, lane: 7.55, dir: -1, speed: 2.7, len: 1.35, wid: 0.68, h: 0.44, body: '#10b981', roof: '#6ee7b7' },
+    { axis: 'z', pos:  -5.5, lane: 7.45, dir:  1, speed: 2.9, len: 1.28, wid: 0.64, h: 0.38, body: '#06b6d4', roof: '#a5f3fc' },
+    { axis: 'z', pos:   4.8, lane: 8.65, dir: -1, speed: 3.1, len: 1.44, wid: 0.68, h: 0.50, body: '#f97316', roof: '#fdba74' }
+  ];
+
+  const PEOPLE = Object.fromEntries(ROOMS.map((r) => [r.id, {
+    id: r.id, x: r.seatX, z: r.seatZ, facing: Math.PI, stride: 0, mode: 'sitting',
+    waypoints: [], carryColor: null, pauseUntil: 0,
+    blinkAt: performance.now() + 2000 + Math.random() * 3200,
+    nextWanderAt: performance.now() + 2600 + Math.random() * 5400
+  }]));
+
+  const trails = [];
+  let runTimers = [];
+  let themeMode = 'day';
+  let popupRoomId = null;
+  let kanbanFilterStage = null;
+  let activeDelivCardId = null;
+  let activeDelivKey = 'trend';
+  let yaw = -2.50, pitch = 0.60, zoom = 0.84;
+  let dragging = false, moved = false, lx = 0, ly = 0;
+  let hitTargets = [];
+
+  function stColor(st) { return st === 'running' ? '#3b82f6' : st === 'done' ? '#22c55e' : st === 'revision' ? '#f59e0b' : '#94a3b8'; }
+  function addEvent(entry) { platform.events.unshift({ ts: new Date().toISOString(), ...entry }); if (platform.events.length > 60) platform.events.length = 60; savePlatform(); }
+  function setAgent(id, patch) { const ag = platform.agents.find((a) => a.id === id); if (ag) Object.assign(ag, patch); }
+
+  function sendRunner(runnerId, targetId, label, colKey) {
+    const p = PEOPLE[runnerId], src = ROOM_MAP[runnerId], dst = ROOM_MAP[targetId];
+    if (!p || !src || !dst) return;
+    const midX = (src.x + dst.x) * 0.28, midZ = 0.35;
+    const dropX = dst.x + (dst.x > 0 ? -0.95 : dst.x < 0 ? 0.95 : 0);
+    const dropZ = dst.z + (dst.z < 0 ? 0.88 : -0.82);
+    p.mode = 'running'; p.carryColor = colKey || 'running';
+    p.waypoints = [
+      { x: src.x * 0.62, z: midZ, speed: 3.3 },
+      { x: midX, z: midZ, speed: 3.6 },
+      { x: dropX, z: dropZ, speed: 3.4, pause: 700, dropHere: true },
+      { x: midX, z: midZ, speed: 3.0 },
+      { x: src.seatX, z: src.seatZ, speed: 3.0, finishSeat: true }
+    ];
+  }
+
+  function gatherMeetingAtHologram(active) {
+    ROOMS.forEach((r, idx) => {
+      const p = PEOPLE[r.id];
+      if (active) {
+        const ang = (idx / ROOMS.length) * Math.PI * 2 + 0.35;
+        p.mode = 'running'; p.carryColor = 'running';
+        p.waypoints = [{ x: Math.cos(ang) * 1.48, z: 0.30 + Math.sin(ang) * 1.18, speed: 3.0, pause: 999999 }];
+      } else {
+        p.pauseUntil = 0; p.carryColor = null;
+        p.waypoints = [{ x: r.seatX, z: r.seatZ, speed: 3.0, finishSeat: true }];
+      }
+    });
+  }
+
+  async function runWorkflow(title) {
+    for (const t of runTimers) clearTimeout(t);
+    runTimers = [];
+    const cardId = 'CARD-' + String(platform.cards.length + 1).padStart(2, '0');
+    const clean = (title || 'Review phụ kiện công nghệ mới').trim();
+    const useAI = Boolean(geminiConfig.apiKey);
+
+    platform.project.meeting_active = false;
+    gatherMeetingAtHologram(false);
+    const card = { id: cardId, title: clean, stage: 'trend', owner: 'trend', priority: useAI ? 'AI Thật' : 'Demo 9 Agent', metric: useAI ? 'Đang chạy Gemini AI...' : 'Đang mô phỏng 9 phòng', deliverables: {} };
+    platform.cards.unshift(card);
+    addEvent({ type: 'mission_start', actor: 'dieu-phoi', target: 'trend', card_id: cardId, status: 'running', msg: '[' + (useAI ? 'GEMINI AI' : 'DEMO') + '] Giao dự án ' + cardId + ': ' + clean });
+    sendRunner('dieu-phoi', 'trend', 'Brief!', 'running');
+    setAgent('dieu-phoi', { status: 'running', progress_pct: 20, task: 'Điều phối [' + cardId + ']: ' + clean });
+    setAgent('trend', { status: 'running', progress_pct: 40, task: 'Đang săn Trend Brief [' + cardId + ']...' });
+    renderUI();
+
+    if (useAI) {
+      try {
+        const trendOut = await callGemini('trend', 'Chủ đề video TikTok công nghệ: "' + clean + '". Hãy lập Trend Brief.');
+        card.deliverables.trend = trendOut; card.stage = 'script'; card.owner = 'script'; card.metric = 'Xong Trend → Biên Kịch + Affiliate';
+        setAgent('trend', { status: 'done', progress_pct: 100, task: 'Xong Trend Brief [' + cardId + ']' });
+        setAgent('script', { status: 'running', progress_pct: 55, task: 'Viết kịch bản 55s [' + cardId + ']...' });
+        setAgent('affiliate', { status: 'running', progress_pct: 55, task: 'Soạn CTA TikTok Shop [' + cardId + ']...' });
+        sendRunner('trend', 'script', 'Trend ✓', 'done'); sendRunner('trend', 'affiliate', 'Deal ✓', 'running');
+        addEvent({ type: 'handoff', actor: 'trend', target: 'script', card_id: cardId, status: 'done', msg: 'Xong Trend Brief thật ' + cardId + ' → Biên Kịch & Affiliate' });
+        renderUI();
+
+        const [scriptOut, affOut] = await Promise.all([
+          callGemini('script', 'Chủ đề: "' + clean + '". Trend Brief:\n' + trendOut + '\nViết kịch bản 45–55s & 3 Hook A/B/C.'),
+          callGemini('affiliate', 'Chủ đề: "' + clean + '". Trend Brief:\n' + trendOut + '\nViết CTA giỏ hàng TikTok Shop & Comment ghim.')
+        ]);
+        card.deliverables.script = scriptOut; card.deliverables.affiliate = affOut;
+        card.stage = 'qg'; card.owner = 'policy'; card.metric = 'Kiểm duyệt Chính sách đang soi từ cấm...';
+        setAgent('script', { status: 'done', progress_pct: 100, task: 'Xong kịch bản [' + cardId + ']' });
+        setAgent('affiliate', { status: 'done', progress_pct: 100, task: 'Xong CTA Affiliate [' + cardId + ']' });
+        setAgent('policy', { status: 'running', progress_pct: 65, task: 'Quét từ cấm TikTok Shop [' + cardId + ']...' });
+        sendRunner('script', 'policy', 'Duyệt!', 'running'); sendRunner('affiliate', 'policy', 'CTA!', 'running');
+        addEvent({ type: 'quality_gate', actor: 'script', target: 'policy', card_id: cardId, status: 'running', msg: 'Gửi Script + CTA ' + cardId + ' sang Phòng Kiểm Duyệt' });
+        renderUI();
+
+        const policyOut = await callGemini('policy', 'Kiểm duyệt kịch bản và CTA cho "' + clean + '":\n--- KỊCH BẢN ---\n' + scriptOut + '\n--- AFFILIATE ---\n' + affOut);
+        card.deliverables.policy = policyOut; card.stage = 'director'; card.owner = 'director'; card.metric = 'Sạch chính sách → Họa sĩ AI + CapCut + SEO';
+        setAgent('policy', { status: 'done', progress_pct: 100, task: 'PASS chính sách [' + cardId + ']' });
+        setAgent('visual', { status: 'running', progress_pct: 60, task: 'Tạo Thumbnail & Prompt AI [' + cardId + ']...' });
+        setAgent('director', { status: 'running', progress_pct: 60, task: 'Dựng CapCut 9:16 [' + cardId + ']...' });
+        setAgent('seo', { status: 'running', progress_pct: 60, task: 'Viết SEO Caption & Hashtag [' + cardId + ']...' });
+        sendRunner('policy', 'visual', 'PASS ✓', 'done'); sendRunner('policy', 'director', 'CapCut!', 'running'); sendRunner('policy', 'seo', 'SEO!', 'running');
+        addEvent({ type: 'handoff', actor: 'policy', target: 'director', card_id: cardId, status: 'done', msg: 'PASS chính sách ' + cardId + ' → Họa sĩ AI, CapCut & SEO' });
+        renderUI();
+
+        const [visualOut, directorOut, seoOut] = await Promise.all([
+          callGemini('visual', 'Chủ đề: "' + clean + '". Kịch bản:\n' + scriptOut + '\nTạo Prompt Thumbnail 9:16, Spec Card & 3 Prompt B-roll AI.'),
+          callGemini('director', 'Chủ đề: "' + clean + '". Chuyển kịch bản thành bảng dựng CapCut 9:16 nhịp 2–4s:\n' + scriptOut),
+          callGemini('seo', 'Chủ đề: "' + clean + '". Kịch bản:\n' + scriptOut + '\nTạo gói TikTok Search SEO, 3 Cover Text, Caption, 6 Hashtag & giờ đăng.')
+        ]);
+        card.deliverables.visual = visualOut; card.deliverables.director = directorOut; card.deliverables.seo = seoOut;
+        card.stage = 'done'; card.owner = 'seo'; card.metric = 'AI Thật • Đủ 7/7 giao phẩm • PASS 5/5';
+        setAgent('visual', { status: 'done', progress_pct: 100, task: 'Xong Prompt AI [' + cardId + ']' });
+        setAgent('director', { status: 'done', progress_pct: 100, task: 'Xong CapCut [' + cardId + ']' });
+        setAgent('seo', { status: 'done', progress_pct: 100, task: 'Xong SEO & Đăng bài [' + cardId + ']' });
+        setAgent('dieu-phoi', { status: 'done', progress_pct: 100, task: 'PASS 5/5 — Bàn giao [' + cardId + ']!' });
+        platform.project.health_score = Math.min(99, platform.project.health_score + 2);
+        sendRunner('director', 'dieu-phoi', 'PASS ✓', 'done'); sendRunner('seo', 'dieu-phoi', 'Đăng!', 'done');
+        platform.discussions.unshift({ actor: 'dieu-phoi', role: 'Giám đốc Điều phối (Gemini AI)', time: nowHM(), text: 'Đã hoàn tất 100% dự án thật [' + cardId + '] "' + clean + '" qua cả 8 phòng chuyên môn! Vào Tab Kanban bấm "📄 Xem kết quả" để đọc & copy trọn bộ.' });
+        addEvent({ type: 'task_done', actor: 'dieu-phoi', target: 'all', card_id: cardId, status: 'done', msg: 'HOÀN TẤT AI THẬT ' + cardId + ' (7/7 giao phẩm) — PASS 5/5!' });
+        renderUI();
+      } catch (err) {
+        card.metric = 'Lỗi Gemini API: ' + err.message;
+        setAgent('dieu-phoi', { status: 'revision', progress_pct: 50, task: 'Lỗi Gemini API — kiểm tra lại Key!' });
+        platform.discussions.unshift({ actor: 'dieu-phoi', role: 'Cảnh báo Gemini', time: nowHM(), text: 'Không gọi được Gemini API: ' + err.message });
+        addEvent({ type: 'error', actor: 'dieu-phoi', target: 'all', card_id: cardId, status: 'revision', msg: err.message });
+        renderUI();
+      }
+      return;
+    }
+
+    const plan = [
+      [2200, () => {
+        card.stage = 'script'; card.owner = 'script';
+        card.deliverables.trend = '[Demo] Góc review viral cho "' + clean + '": bóc ưu/nhược điểm 3 giây đầu + so sánh 1 đối thủ cùng tầm giá. (Bấm 🔑 Cài đặt Gemini AI để AI viết thật 100%!)';
+        setAgent('trend', { status: 'done', progress_pct: 100, task: 'Xong Trend Brief [' + cardId + ']' });
+        setAgent('script', { status: 'running', progress_pct: 65, task: 'Viết 3 Hook & lời thoại [' + cardId + ']' });
+        setAgent('affiliate', { status: 'running', progress_pct: 65, task: 'Viết CTA TikTok Shop [' + cardId + ']' });
+        sendRunner('trend', 'script', 'Trend ✓', 'done'); sendRunner('trend', 'affiliate', 'Deal!', 'running');
+        addEvent({ type: 'handoff', actor: 'trend', target: 'script', card_id: cardId, status: 'done', msg: 'Chuyển Trend Brief ' + cardId + ' sang Biên Kịch & Affiliate' });
+      }],
+      [4800, () => {
+        card.stage = 'qg'; card.owner = 'policy';
+        card.deliverables.script = '[Demo] 3 Hook A/B/C & lời thoại 55s cho "' + clean + '".';
+        card.deliverables.affiliate = '[Demo] CTA mềm hướng giỏ hàng góc trái + Comment ghim bóc deal cho "' + clean + '".';
+        setAgent('script', { status: 'done', progress_pct: 100, task: 'Xong kịch bản [' + cardId + ']' });
+        setAgent('affiliate', { status: 'done', progress_pct: 100, task: 'Xong CTA Affiliate [' + cardId + ']' });
+        setAgent('policy', { status: 'revision', progress_pct: 80, task: 'Soi từ cấm TikTok Shop [' + cardId + ']' });
+        sendRunner('script', 'policy', 'Duyệt!', 'running'); sendRunner('affiliate', 'policy', 'CTA!', 'revision');
+        addEvent({ type: 'quality_gate', actor: 'policy', target: 'dieu-phoi', card_id: cardId, status: 'revision', msg: 'Phòng Kiểm Duyệt đang quét từ cấm & bản quyền ' + cardId });
+      }],
+      [7400, () => {
+        card.stage = 'director'; card.owner = 'director';
+        card.deliverables.policy = '[Demo] PASS 5/5 — Không chứa từ cấm TikTok Shop, an toàn gắn giỏ hàng.';
+        setAgent('policy', { status: 'done', progress_pct: 100, task: 'PASS chính sách [' + cardId + ']' });
+        setAgent('visual', { status: 'running', progress_pct: 75, task: 'Tạo Thumbnail 9:16 & B-roll AI [' + cardId + ']' });
+        setAgent('director', { status: 'running', progress_pct: 75, task: 'Dựng CapCut nhịp 2–4s [' + cardId + ']' });
+        setAgent('seo', { status: 'running', progress_pct: 75, task: 'Tối ưu SEO Caption & Hashtag [' + cardId + ']' });
+        sendRunner('policy', 'visual', 'AI Art!', 'running'); sendRunner('policy', 'director', 'CapCut!', 'running'); sendRunner('policy', 'seo', 'SEO!', 'running');
+        addEvent({ type: 'handoff', actor: 'policy', target: 'director', card_id: cardId, status: 'done', msg: 'Sạch chính sách ' + cardId + ' → giao Họa sĩ AI, CapCut & SEO' });
+      }],
+      [10200, () => {
+        card.stage = 'done'; card.owner = 'seo'; card.metric = 'Demo 9 Agent • PASS 5/5';
+        card.deliverables.visual = '[Demo] Prompt Thumbnail 9:16 + Spec Card 4 dòng cho "' + clean + '".';
+        card.deliverables.director = '[Demo] Shotlist CapCut 9:16 nhịp 2–4s cho "' + clean + '".';
+        card.deliverables.seo = '[Demo] Gói TikTok Search SEO + 3 Cover Text + 6 Hashtag 3 tầng cho "' + clean + '".';
+        setAgent('visual', { status: 'done', progress_pct: 100, task: 'Xong Prompt AI [' + cardId + ']' });
+        setAgent('director', { status: 'done', progress_pct: 100, task: 'Xong CapCut [' + cardId + ']' });
+        setAgent('seo', { status: 'done', progress_pct: 100, task: 'Xong SEO & Đăng bài [' + cardId + ']' });
+        setAgent('dieu-phoi', { status: 'done', progress_pct: 100, task: 'PASS 5/5 — Hoàn tất [' + cardId + ']!' });
+        sendRunner('director', 'dieu-phoi', 'PASS ✓', 'done'); sendRunner('seo', 'dieu-phoi', 'Đăng!', 'done');
+        addEvent({ type: 'task_done', actor: 'dieu-phoi', target: 'all', card_id: cardId, status: 'done', msg: 'Hoàn tất trọn bộ 9 Agent cho ' + cardId + '!' });
+      }]
+    ];
+    for (const [ms, fn] of plan) runTimers.push(setTimeout(() => { fn(); renderUI(); }, ms));
+  }
+
+  function updateWorld(dt, now) {
+    CARS.forEach((c) => {
+      c.pos += c.dir * c.speed * dt;
+      if (c.axis === 'x') { if (c.dir > 0 && c.pos > 13.0) c.pos = -13.0; if (c.dir < 0 && c.pos < -13.0) c.pos = 13.0; }
+      else { if (c.dir > 0 && c.pos > 11.0) c.pos = -10.0; if (c.dir < 0 && c.pos < -10.0) c.pos = 11.0; }
+    });
+    ROOMS.forEach((r) => {
+      const p = PEOPLE[r.id];
+      if (p.waypoints.length === 0) {
+        p.mode = 'sitting'; p.carryColor = null; p.facing = Math.PI;
+        if (now > p.nextWanderAt && !platform.project.meeting_active) {
+          const others = ROOMS.filter((o) => o.id !== r.id);
+          sendRunner(r.id, others[Math.floor(Math.random() * others.length)].id, 'Hồ sơ!', 'running');
+          p.nextWanderAt = now + 6200 + Math.random() * 8200;
+        }
+        return;
+      }
+      if (now < p.pauseUntil) { p.mode = 'delivering'; return; }
+      const wp = p.waypoints[0], dx = wp.x - p.x, dz = wp.z - p.z, dist = Math.hypot(dx, dz);
+      if (dist < 0.08) {
+        p.x = wp.x; p.z = wp.z;
+        if (wp.dropHere) p.carryColor = null;
+        if (wp.pause) p.pauseUntil = now + wp.pause;
+        if (wp.finishSeat) { p.mode = 'sitting'; p.carryColor = null; p.facing = Math.PI; }
+        p.waypoints.shift(); return;
+      }
+      p.mode = 'running';
+      const step = Math.min(dist, wp.speed * dt);
+      p.x += (dx / dist) * step; p.z += (dz / dist) * step;
+      p.facing = Math.atan2(dx, dz); p.stride += dt * wp.speed * 4.5;
+      if (Math.random() < 0.25) trails.push({ x: p.x, z: p.z, col: p.carryColor ? stColor(p.carryColor) : r.accent, life: 1 });
+    });
+    for (let i = trails.length - 1; i >= 0; i--) { trails[i].life -= dt * 1.4; if (trails[i].life <= 0) trails.splice(i, 1); }
+  }
+
+  function resize() {
+    const r = canvas.parentElement.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.max(320, Math.floor(r.width * dpr)); canvas.height = Math.max(320, Math.floor(r.height * dpr));
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function proj(x, y, z, w, h) {
+    const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+    const rx = x * cy - z * sy, rz1 = x * sy + z * cy;
+    const ry = y * cp - rz1 * sp, rz = y * sp + rz1 * cp;
+    const scale = Math.min(w, h) * 1.48 / (16.4 / zoom + rz);
+    return { sx: w / 2 + rx * scale, sy: h / 2 + ry * scale + 22, z: rz, scale };
+  }
+
+  function drawPoly(pts, fill, stroke, alpha = 1, lw = 1.1) {
+    ctx.save(); ctx.globalAlpha = alpha; ctx.beginPath();
+    pts.forEach((p, i) => { if (i === 0) ctx.moveTo(p.sx, p.sy); else ctx.lineTo(p.sx, p.sy); });
+    ctx.closePath();
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+    ctx.restore();
+  }
+
+  function drawBox(cx, baseY, cz, dx, dy, dz, topC, lC, rC, stC, w, h, alpha = 1) {
+    const hx = dx / 2, hz = dz / 2, y0 = baseY, y1 = baseY - dy;
+    const v = [
+      proj(cx - hx, y0, cz - hz, w, h), proj(cx + hx, y0, cz - hz, w, h), proj(cx + hx, y0, cz + hz, w, h), proj(cx - hx, y0, cz + hz, w, h),
+      proj(cx - hx, y1, cz - hz, w, h), proj(cx + hx, y1, cz - hz, w, h), proj(cx + hx, y1, cz + hz, w, h), proj(cx - hx, y1, cz + hz, w, h)
+    ];
+    const f = [
+      { pts: [v[0], v[1], v[5], v[4]], col: lC, z: (v[0].z + v[1].z + v[5].z + v[4].z) / 4 },
+      { pts: [v[1], v[2], v[6], v[5]], col: rC, z: (v[1].z + v[2].z + v[6].z + v[5].z) / 4 },
+      { pts: [v[2], v[3], v[7], v[6]], col: lC, z: (v[2].z + v[3].z + v[7].z + v[6].z) / 4 },
+      { pts: [v[3], v[0], v[4], v[7]], col: rC, z: (v[3].z + v[0].z + v[4].z + v[7].z) / 4 },
+      { pts: [v[4], v[5], v[6], v[7]], col: topC, z: (v[4].z + v[5].z + v[6].z + v[7].z) / 4 - 0.01 }
+    ].sort((a, b) => b.z - a.z);
+    f.slice(2).forEach((x) => drawPoly(x.pts, x.col, stC, alpha));
+  }
+
+  function drawCap(x1, y1, z1, x2, y2, z2, col, width, w, h) {
+    const a = proj(x1, y1, z1, w, h), b = proj(x2, y2, z2, w, h);
+    ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = Math.max(2.3, width * (a.scale / 85)); ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke(); ctx.restore();
+  }
+
+  function drawHologramHub(t, w, h) {
+    const cx = 0, cz = 0.30;
+    drawBox(cx, 0, cz, 2.25, 0.12, 1.75, '#0f172a', '#1e293b', '#020617', '#38bdf8', w, h);
+    ctx.save();
+    for (let ring = 0; ring < 2; ring++) {
+      const r = (ring === 0 ? 0.72 : 0.44) + Math.sin(t * 2.5 + ring) * 0.04;
+      ctx.beginPath();
+      for (let i = 0; i <= 32; i++) {
+        const a = (i / 32) * Math.PI * 2 + t * (ring === 0 ? 0.4 : -0.7);
+        const pt = proj(cx + Math.cos(a) * r, -0.14, cz + Math.sin(a) * r * 0.85, w, h);
+        if (i === 0) ctx.moveTo(pt.sx, pt.sy); else ctx.lineTo(pt.sx, pt.sy);
+      }
+      ctx.strokeStyle = '#38bdf8'; ctx.shadowColor = '#06b6d4'; ctx.shadowBlur = 14; ctx.lineWidth = ring === 0 ? 2.4 : 1.6; ctx.stroke();
+    }
+    ctx.restore();
+    [-0.95, 0.95].forEach((ox) => {
+      drawBox(cx + ox, -0.12, cz - 0.58, 0.32, 1.0, 0.34, '#1e293b', '#0f172a', '#020617', '#38bdf8', w, h);
+      for (let row = 0; row < 4; row++) {
+        const lp = proj(cx + ox, -0.32 - row * 0.19, cz - 0.38, w, h);
+        ctx.save(); ctx.fillStyle = (Math.sin(t * 4 + row + ox) > 0) ? '#22d3ee' : '#22c55e'; ctx.fillRect(lp.sx - 5, lp.sy, 10, 2.2); ctx.restore();
+      }
+    });
+    const totalCards = platform.cards.length, doneCards = platform.cards.filter((c) => c.stage === 'done').length;
+    const sp = proj(cx, -1.28, cz - 0.10, w, h);
+    ctx.save();
+    ctx.fillStyle = 'rgba(10, 18, 36, 0.92)'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.7;
+    ctx.shadowColor = '#0ea5e9'; ctx.shadowBlur = 12;
+    ctx.beginPath(); ctx.roundRect(sp.sx - 68, sp.sy - 19, 136, 38, 8); ctx.fill(); ctx.stroke();
+    ctx.shadowBlur = 0; ctx.textAlign = 'center';
+    ctx.font = '800 14px ui-monospace, monospace'; ctx.fillStyle = '#38bdf8'; ctx.fillText(doneCards + ' / ' + totalCards + ' XONG', sp.sx, sp.sy - 1);
+    ctx.font = '600 11px system-ui, sans-serif'; ctx.fillStyle = '#cbd5e1'; ctx.fillText('9-AGENT HOLOGRAM HQ', sp.sx, sp.sy + 13);
+    ctx.restore();
+  }
+
+  function drawBackWallDisplays(w, h) {
+    const isDay = themeMode === 'day';
+    const glassTint = isDay ? 'rgba(255,255,255,0.34)' : 'rgba(59,130,246,0.12)';
+    const glassEdge = isDay ? 'rgba(100,116,139,0.55)' : 'rgba(96,165,250,0.45)';
+    const wallH = 2.95;
+
+    drawPoly([proj(-5.7, 0, -4.0, w, h), proj(5.7, 0, -4.0, w, h), proj(5.7, -wallH, -4.0, w, h), proj(-5.7, -wallH, -4.0, w, h)], glassTint, glassEdge, 1, 1.8);
+    drawPoly([proj(-5.7, 0, -4.0, w, h), proj(-5.7, 0, 4.4, w, h), proj(-5.7, -wallH, 4.4, w, h), proj(-5.7, -wallH, -4.0, w, h)], glassTint, glassEdge, 1, 1.8);
+
+    const partCol = isDay ? 'rgba(148,163,184,0.20)' : 'rgba(96,165,250,0.13)';
+    drawPoly([proj(-5.6, 0, -1.0, w, h), proj(-2.5, 0, -1.0, w, h), proj(-2.5, -1.15, -1.0, w, h), proj(-5.6, -1.15, -1.0, w, h)], partCol, glassEdge, 1, 1.1);
+    drawPoly([proj(2.5, 0, -1.0, w, h), proj(5.6, 0, -1.0, w, h), proj(5.6, -1.15, -1.0, w, h), proj(2.5, -1.15, -1.0, w, h)], partCol, glassEdge, 1, 1.1);
+    drawPoly([proj(-5.6, 0, 1.7, w, h), proj(-2.5, 0, 1.7, w, h), proj(-2.5, -1.15, 1.7, w, h), proj(-5.6, -1.15, 1.7, w, h)], partCol, glassEdge, 1, 1.1);
+    drawPoly([proj(2.5, 0, 1.7, w, h), proj(5.6, 0, 1.7, w, h), proj(5.6, -1.15, 1.7, w, h), proj(2.5, -1.15, 1.7, w, h)], partCol, glassEdge, 1, 1.1);
+
+    const tv = proj(-2.6, -2.2, -3.92, w, h);
+    ctx.save();
+    ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#3b82f6'; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.roundRect(tv.sx - 84, tv.sy - 28, 168, 54, 8); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#38bdf8'; ctx.font = '800 11px system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.fillText('DIEU-PHOI 9-AGENT • LIVE', tv.sx - 74, tv.sy - 13);
+    ctx.fillStyle = '#ffffff'; ctx.font = '800 16px ui-monospace, monospace'; ctx.fillText(String(platform.cards.length), tv.sx - 70, tv.sy + 9);
+    ctx.fillStyle = '#22c55e'; ctx.fillText(platform.project.health_score + '%', tv.sx - 22, tv.sy + 9);
+    ctx.fillStyle = '#f59e0b'; ctx.fillText(String(platform.events.length), tv.sx + 44, tv.sy + 9);
+    ctx.fillStyle = '#94a3b8'; ctx.font = '600 10px system-ui, sans-serif'; ctx.fillText('THẺ       SỨC KHỎE     LOG', tv.sx - 70, tv.sy + 21);
+    ctx.restore();
+
+    const kb = proj(2.6, -2.15, -3.92, w, h);
+    ctx.save();
+    ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.roundRect(kb.sx - 52, kb.sy - 24, 104, 44, 6); ctx.fill(); ctx.stroke();
+    const cellCols = ['#3b82f6', '#22c55e', '#f59e0b', '#a855f7', '#ec4899', '#06b6d4'];
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 6; c++) { ctx.fillStyle = cellCols[(r * 2 + c) % cellCols.length]; ctx.fillRect(kb.sx - 44 + c * 15, kb.sy - 16 + r * 11, 11, 7); }
+    ctx.restore();
+  }
+
+  function drawPerson(room, p, ag, t, now, w, h) {
+    const isRun = p.mode === 'running', isSit = p.mode === 'sitting', col = stColor(ag.status);
+    const floorY = (isSit && room.elevated) ? -0.18 : 0;
+    const bounce = isRun ? Math.abs(Math.sin(p.stride)) * 0.16 : (ag.status === 'running' ? Math.abs(Math.sin(t * 7 + room.x)) * 0.035 : 0);
+    const fx = Math.sin(p.facing), fz = Math.cos(p.facing), rx = Math.cos(p.facing), rz = -Math.sin(p.facing);
+
+    const sh = proj(p.x, floorY - 0.01, p.z, w, h);
+    ctx.save(); ctx.fillStyle = 'rgba(0,0,0,0.26)'; ctx.beginPath(); ctx.ellipse(sh.sx, sh.sy, Math.max(8, 0.28 * sh.scale), Math.max(3.5, 0.11 * sh.scale), 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+
+    const hipY = floorY - (isSit ? 0.28 : 0.42) - bounce, shY = hipY - 0.36;
+    const swing = isRun ? Math.sin(p.stride) * 0.26 : 0, armSwing = isRun ? -swing : 0;
+    drawCap(p.x - rx * 0.10, hipY, p.z - rz * 0.10, p.x - rx * 0.10 + fx * (isSit ? 0.18 : swing), floorY - 0.03, p.z - rz * 0.10 + fz * (isSit ? 0.18 : swing), room.pants, 5.2, w, h);
+    drawCap(p.x + rx * 0.10, hipY, p.z + rz * 0.10, p.x + rx * 0.10 + fx * (isSit ? 0.18 : -swing), floorY - 0.03, p.z + rz * 0.10 + fz * (isSit ? 0.18 : -swing), room.pants, 5.2, w, h);
+
+    const tc = proj(p.x, (hipY + shY) * 0.5, p.z, w, h), tW = Math.max(9.2, 0.20 * tc.scale), tH = Math.max(11, 0.22 * tc.scale);
+    ctx.save();
+    const tG = ctx.createLinearGradient(tc.sx - tW, tc.sy - tH, tc.sx + tW, tc.sy + tH);
+    tG.addColorStop(0, room.accent); tG.addColorStop(1, room.suit);
+    ctx.fillStyle = tG; ctx.beginPath(); ctx.roundRect(tc.sx - tW, tc.sy - tH, tW * 2, tH * 2, 7); ctx.fill();
+    ctx.fillStyle = room.shirt; ctx.beginPath(); ctx.moveTo(tc.sx - 3.5, tc.sy - tH + 1); ctx.lineTo(tc.sx + 3.5, tc.sy - tH + 1); ctx.lineTo(tc.sx, tc.sy - tH + 8); ctx.closePath(); ctx.fill();
+    if (room.tie) { ctx.fillStyle = room.tie; ctx.fillRect(tc.sx - 1.4, tc.sy - tH + 3, 2.8, 9); }
+    ctx.restore();
+
+    if (p.carryColor) {
+      const hx = p.x + fx * 0.32, hz = p.z + fz * 0.32, hy = shY + 0.13;
+      drawCap(p.x - rx * 0.19, shY + 0.04, p.z - rz * 0.19, hx - rx * 0.09, hy, hz - rz * 0.09, room.suit, 4.2, w, h);
+      drawCap(p.x + rx * 0.19, shY + 0.04, p.z + rz * 0.19, hx + rx * 0.09, hy, hz + rz * 0.09, room.suit, 4.2, w, h);
+      const fld = proj(hx, hy, hz, w, h);
+      ctx.save(); ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#ca8a04'; ctx.lineWidth = 1.3;
+      ctx.beginPath(); ctx.roundRect(fld.sx - 7, fld.sy - 5, 14, 10, 2.5); ctx.fill(); ctx.stroke(); ctx.restore();
+    } else {
+      const hy = isSit ? shY + 0.14 : shY + 0.28;
+      drawCap(p.x - rx * 0.19, shY + 0.04, p.z - rz * 0.19, p.x - rx * 0.19 + fx * (isSit ? 0.20 : armSwing), hy, p.z - rz * 0.19 + fz * (isSit ? 0.20 : armSwing), room.suit, 4.2, w, h);
+      drawCap(p.x + rx * 0.19, shY + 0.04, p.z + rz * 0.19, p.x + rx * 0.19 + fx * (isSit ? 0.20 : -armSwing), hy, p.z + rz * 0.19 + fz * (isSit ? 0.20 : -armSwing), room.suit, 4.2, w, h);
+    }
+
+    const hc = proj(p.x, shY - 0.22, p.z, w, h), hR = Math.max(8.8, 0.18 * hc.scale);
+    ctx.save();
+    const hG = ctx.createRadialGradient(hc.sx - hR * 0.3, hc.sy - hR * 0.3, 2, hc.sx, hc.sy, hR);
+    hG.addColorStop(0, '#fff4e6'); hG.addColorStop(0.55, room.skin); hG.addColorStop(1, '#d99b66');
+    ctx.fillStyle = hG; ctx.beginPath(); ctx.arc(hc.sx, hc.sy, hR, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = room.style === 'cap' ? room.accent : room.hair;
+    ctx.beginPath(); ctx.arc(hc.sx, hc.sy - hR * 0.14, hR * 1.03, Math.PI * 1.04, Math.PI * 1.96); ctx.fill();
+    if (room.style === 'headset') { ctx.strokeStyle = '#06b6d4'; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.arc(hc.sx, hc.sy - hR * 0.08, hR * 1.12, Math.PI * 1.08, Math.PI * 1.92); ctx.stroke(); }
+    const blink = (now > p.blinkAt && now < p.blinkAt + 130); if (now > p.blinkAt + 130) p.blinkAt = now + 2600 + Math.random() * 3400;
+    const eY = hc.sy + hR * 0.08, eX = hR * 0.33;
+    ctx.fillStyle = '#0f172a';
+    if (!blink) { ctx.beginPath(); ctx.arc(hc.sx - eX, eY, 1.7, 0, Math.PI * 2); ctx.arc(hc.sx + eX, eY, 1.7, 0, Math.PI * 2); ctx.fill(); }
+    if (room.style === 'ceo' || room.style === 'glasses') {
+      ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.roundRect(hc.sx - eX - 3, eY - 2.2, 6, 4.4, 1.5); ctx.roundRect(hc.sx + eX - 3, eY - 2.2, 6, 4.4, 1.5); ctx.stroke();
+    }
+    ctx.restore();
+
+    hitTargets.push({ id: room.id, x: hc.sx, y: hc.sy + 12, r: 34 });
+
+    ctx.save(); ctx.font = '700 11px system-ui, sans-serif'; ctx.textAlign = 'center';
+    const lbl = room.short + ' • ' + ag.progress_pct + '%';
+    const tw = ctx.measureText(lbl).width, bx = hc.sx - tw / 2 - 6, by = hc.sy - hR - 22;
+    ctx.fillStyle = themeMode === 'day' ? 'rgba(255,255,255,0.93)' : 'rgba(15,23,42,0.93)';
+    ctx.beginPath(); ctx.roundRect(bx, by, tw + 12, 17, 5); ctx.fill();
+    ctx.strokeStyle = popupRoomId === room.id ? '#2563eb' : col; ctx.lineWidth = popupRoomId === room.id ? 2 : 1.2; ctx.stroke();
+    ctx.fillStyle = themeMode === 'day' ? '#0f172a' : '#f8fafc'; ctx.fillText(lbl, hc.sx, by + 12);
+
+    if (p.carryColor) {
+      const iconY = by - 12;
+      ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.arc(hc.sx, iconY, 8.5, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.2; ctx.stroke();
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(hc.sx - 3.5, iconY - 4, 7, 8);
+    }
+    ctx.restore();
+  }
+
+  let lastFrame = performance.now();
+  function drawScene(now) {
+    const dt = Math.min(0.05, (now - lastFrame) / 1000); lastFrame = now; const t = now * 0.001;
+    updateWorld(dt, now);
+    const w = canvas.clientWidth, h = canvas.clientHeight, isDay = themeMode === 'day', gy = 0.25;
+
+    const g = ctx.createLinearGradient(0, 0, 0, h);
+    if (isDay) { g.addColorStop(0, '#bae6fd'); g.addColorStop(0.55, '#e0f2fe'); g.addColorStop(1, '#f8fafc'); }
+    else { g.addColorStop(0, '#020617'); g.addColorStop(0.55, '#0f172a'); g.addColorStop(1, '#1e293b'); }
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+
+    drawPoly([proj(-14, gy, -10.5, w, h), proj(14, gy, -10.5, w, h), proj(14, gy, 10.5, w, h), proj(-14, gy, 10.5, w, h)], isDay ? '#86efac' : '#12241d');
+    drawPoly([proj(-6.4, gy - 0.02, -4.8, w, h), proj(6.6, gy - 0.02, -4.8, w, h), proj(6.6, gy - 0.02, 5.4, w, h), proj(-6.4, gy - 0.02, 5.4, w, h)], isDay ? '#e2e8f0' : '#334155', 'rgba(0,0,0,0.08)');
+    drawPoly([proj(-14, gy - 0.01, 5.5, w, h), proj(14, gy - 0.01, 5.5, w, h), proj(14, gy - 0.01, 8.3, w, h), proj(-14, gy - 0.01, 8.3, w, h)], isDay ? '#64748b' : '#111827');
+    drawPoly([proj(6.7, gy - 0.01, -10.5, w, h), proj(9.3, gy - 0.01, -10.5, w, h), proj(9.3, gy - 0.01, 10.5, w, h), proj(6.7, gy - 0.01, 10.5, w, h)], isDay ? '#64748b' : '#111827');
+
+    ctx.save(); ctx.strokeStyle = isDay ? '#f8fafc' : '#fbbf24'; ctx.lineWidth = 2; ctx.globalAlpha = 0.85;
+    for (let x = -12; x < 6.0; x += 1.5) { const a = proj(x, gy - 0.02, 6.9, w, h), b = proj(x + 0.8, gy - 0.02, 6.9, w, h); ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke(); }
+    for (let z = -9.5; z < 5.0; z += 1.5) { const a = proj(8.0, gy - 0.02, z, w, h), b = proj(8.0, gy - 0.02, z + 0.8, w, h); ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke(); }
+    ctx.restore();
+
+    NEIGHBORS.slice().sort((a, b) => proj(b.x, gy - b.dy * 0.35, b.z, w, h).z - proj(a.x, gy - a.dy * 0.35, a.z, w, h).z).forEach((b) => {
+      drawBox(b.x, gy, b.z, b.dx, b.dy, b.dz, isDay ? b.dTop : b.nTop, isDay ? b.dL : b.nL, isDay ? b.dR : b.nR, isDay ? 'rgba(100,116,139,0.28)' : 'rgba(255,255,255,0.12)', w, h);
+      if (!isDay) {
+        ctx.save(); ctx.fillStyle = b.win;
+        for (let r = 0; r < 5; r++) for (let c = -1; c <= 1; c++) { const wp = proj(b.x + c * (b.dx * 0.28), gy - 0.8 - r * 0.9, b.z + b.dz * 0.51, w, h); ctx.globalAlpha = 0.72; ctx.fillRect(wp.sx - 2.5, wp.sy - 2, 5, 4); }
+        ctx.restore();
+      }
+    });
+
+    drawBox(0, gy, 0.2, 11.4, gy, 8.4, isDay ? '#f3ece1' : '#182235', isDay ? '#e2d7c5' : '#0f172a', isDay ? '#d6c7b2' : '#0f172a', isDay ? '#cbd5e1' : '#253657', w, h);
+    ctx.save(); ctx.strokeStyle = isDay ? 'rgba(148,118,86,0.13)' : 'rgba(148,163,184,0.11)'; ctx.lineWidth = 1;
+    for (let x = -5.2; x <= 5.21; x += 0.75) { const a = proj(x, 0, -4.0, w, h), b = proj(x, 0, 4.4, w, h); ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke(); }
+    ctx.restore();
+
+    drawBackWallDisplays(w, h);
+    trails.forEach((tr) => { const pt = proj(tr.x, -0.02, tr.z, w, h); ctx.save(); ctx.fillStyle = tr.col; ctx.globalAlpha = tr.life * 0.4; ctx.beginPath(); ctx.arc(pt.sx, pt.sy, 3.2 * tr.life + 1, 0, Math.PI * 2); ctx.fill(); ctx.restore(); });
+
+    const agMap = Object.fromEntries(platform.agents.map((a) => [a.id, a]));
+    const list = [];
+
+    TREES.forEach((tr) => list.push({ z: proj(tr.x, gy - 0.5, tr.z, w, h).z, draw: () => {
+      drawBox(tr.x, gy, tr.z, 0.16 * tr.s, 0.52 * tr.s, 0.16 * tr.s, '#78350f', '#92400e', '#451a03', null, w, h);
+      drawBox(tr.x, gy - 0.46 * tr.s, tr.z, 0.76 * tr.s, 0.46 * tr.s, 0.76 * tr.s, '#22c55e', '#16a34a', '#15803d', null, w, h);
+      drawBox(tr.x, gy - 0.84 * tr.s, tr.z, 0.52 * tr.s, 0.36 * tr.s, 0.52 * tr.s, '#4ade80', '#22c55e', '#16a34a', null, w, h);
+    } }));
+
+    CARS.forEach((c) => {
+      const cx = c.axis === 'x' ? c.pos : c.lane, cz = c.axis === 'x' ? c.lane : c.pos;
+      const dx = c.axis === 'x' ? c.len : c.wid, dz = c.axis === 'x' ? c.wid : c.len;
+      list.push({ z: proj(cx, gy - 0.25, cz, w, h).z, draw: () => {
+        drawBox(cx, gy - 0.08, cz, dx, c.h, dz, c.body, c.body, '#1e293b', 'rgba(255,255,255,0.2)', w, h);
+        drawBox(cx, gy - 0.08 - c.h, cz, dx * 0.60, 0.24, dz * 0.78, c.roof, '#38bdf8', '#0284c7', null, w, h);
+      } });
+    });
+
+    list.push({ z: proj(0, -0.4, 0.30, w, h).z, draw: () => drawHologramHub(t, w, h) });
+
+    ROOMS.forEach((rm) => {
+      const ag = agMap[rm.id] || { status: 'waiting', progress_pct: 0 };
+      const col = stColor(ag.status), by = rm.elevated ? -0.18 : 0, isPop = popupRoomId === rm.id;
+      drawPoly([proj(rm.x - 1.05, 0, rm.z - 0.72, w, h), proj(rm.x + 1.05, 0, rm.z - 0.72, w, h), proj(rm.x + 1.05, 0, rm.z + 0.85, w, h), proj(rm.x - 1.05, 0, rm.z + 0.85, w, h)], isPop ? col : rm.accent, isPop ? '#2563eb' : col, isPop ? 0.24 : 0.11);
+      if (rm.elevated) drawBox(rm.x, 0, rm.z + 0.05, 2.2, 0.18, 1.55, '#1e293b', '#0f172a', '#1e293b', col, w, h);
+      list.push({ z: proj(rm.x, -0.25, rm.z - 0.12, w, h).z, draw: () => {
+        drawBox(rm.x, by - 0.32, rm.z - 0.15, 1.38, 0.08, 0.68, isDay ? '#e8cfa6' : '#475569', isDay ? '#cfa976' : '#334155', isDay ? '#b8905c' : '#1e293b', 'rgba(0,0,0,0.12)', w, h);
+        drawBox(rm.x - 0.18, by - 0.40, rm.z - 0.28, 0.56, 0.32, 0.06, col, col, '#0f172a', '#334155', w, h);
+        if (rm.elevated || rm.id === 'director' || rm.id === 'visual') drawBox(rm.x + 0.36, by - 0.40, rm.z - 0.24, 0.44, 0.28, 0.06, col, col, '#0f172a', '#334155', w, h);
+      } });
+    });
+
+    hitTargets = [];
+    ROOMS.forEach((rm) => {
+      const p = PEOPLE[rm.id], ag = agMap[rm.id] || { status: 'waiting', progress_pct: 0 };
+      list.push({ z: proj(p.x, -0.45, p.z, w, h).z, draw: () => drawPerson(rm, p, ag, t, now, w, h) });
+    });
+    list.sort((a, b) => b.z - a.z).forEach((x) => x.draw());
+    requestAnimationFrame(drawScene);
+  }
+
+  function openRoomPopup(roomId, clickX, clickY) {
+    popupRoomId = roomId;
+    const rm = ROOM_MAP[roomId], ag = platform.agents.find((a) => a.id === roomId), popup = document.getElementById('roomPopup');
+    const cards = platform.cards;
+    const roomCards = roomId === 'dieu-phoi' ? cards : cards.filter((c) => c.owner === roomId || c.stage === rm.stage);
+    const doneCnt = roomCards.filter((c) => c.stage === 'done').length;
+    const qgCnt = cards.filter((c) => c.stage === 'qg').length;
+
+    document.getElementById('popTitle').textContent = rm.short + ' (' + rm.zone + ')';
+    document.getElementById('popSub').textContent = '● ' + (ST_LABEL[ag.status] || 'Đang bật') + ' • ' + ag.progress_pct + '%';
+    document.getElementById('popTotal').textContent = roomCards.length;
+    document.getElementById('popDoing').textContent = Math.max(0, roomCards.length - doneCnt);
+    document.getElementById('popDone').textContent = doneCnt;
+    document.getElementById('popWarn').textContent = qgCnt;
+    document.getElementById('popTask').textContent = ag.task;
+
+    const wrap = canvas.parentElement.getBoundingClientRect();
+    const sideRight = (clickX || wrap.width * 0.5) < wrap.width * 0.52;
+    popup.style.left = (sideRight ? Math.max(12, wrap.width - 276) : 14) + 'px';
+    popup.style.top = Math.max(54, Math.min(wrap.height - 325, (clickY || wrap.height * 0.28) - 70)) + 'px';
+    popup.classList.add('open');
+  }
+
+  function openDeliverables(cardId) {
+    activeDelivCardId = cardId;
+    const card = platform.cards.find((c) => c.id === cardId);
+    if (!card) return;
+    document.getElementById('delivTitle').textContent = card.id + ' — ' + card.title;
+    document.getElementById('delivSub').textContent = card.metric;
+    activeDelivKey = Object.keys(DELIV_LABELS).find((k) => card.deliverables && card.deliverables[k]) || 'trend';
+    renderDelivTabs(card);
+    document.getElementById('delivModal').classList.add('open');
+  }
+
+  function renderDelivTabs(card) {
+    const d = card.deliverables || {};
+    document.getElementById('delivTabs').innerHTML = Object.entries(DELIV_LABELS).map(([k, lbl]) =>
+      '<button class="btn ' + (activeDelivKey === k ? 'btn-primary' : '') + '" data-dk="' + k + '">' + lbl + (d[k] ? ' ✓' : '') + '</button>'
+    ).join('');
+    document.querySelectorAll('[data-dk]').forEach((b) => { b.onclick = () => { activeDelivKey = b.dataset.dk; renderDelivTabs(card); }; });
+    document.getElementById('delivContent').textContent = d[activeDelivKey] || '(Chưa có giao phẩm phòng này — bấm "🔑 Cài đặt Gemini AI" nhập Key rồi bấm "▶ Giao dự án mới" để 9 Agent tự viết đủ 7/7!)';
+  }
+
+  function switchTab(tabName) {
+    document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('active', t.dataset.tab === tabName));
+    document.querySelectorAll('.view').forEach((v) => v.classList.toggle('active', v.id === 'view-' + tabName));
+    if (tabName === 'office') resize();
+  }
+
+  function renderUI() {
+    savePlatform();
+    document.getElementById('hudHealth').textContent = platform.project.health_score + '/100';
+    const aiBadge = document.getElementById('aiModeBadge');
+    if (geminiConfig.apiKey) { aiBadge.className = 'pill p-done'; aiBadge.textContent = '🤖 Gemini AI Thật (' + geminiConfig.model + ')'; }
+    else { aiBadge.className = 'pill p-warn'; aiBadge.textContent = '⚡ Demo Mode (Bấm 🔑 để nối Gemini AI)'; }
+
+    const activeRooms = platform.agents.filter((a) => a.status === 'running' || a.status === 'done').length;
+    const qgCount = platform.cards.filter((c) => c.stage === 'qg').length;
+    document.getElementById('hudActiveCount').textContent = 'Đang bật: ' + activeRooms + '/9 phòng';
+    document.getElementById('hudWarnCount').textContent = 'Quality Gate: ' + qgCount + ' chờ duyệt';
+    document.getElementById('btnMeeting').textContent = platform.project.meeting_active ? '🏁 Hết họp 9 Agent' : '🤝 Họp 9 Agent';
+
+    const bp = document.getElementById('bottomRoomPills');
+    bp.innerHTML = ROOMS.map((r) => '<button class="btn" style="padding:4px 9px;" data-pop="' + r.id + '">' + r.short + '</button>').join('');
+    bp.querySelectorAll('[data-pop]').forEach((b) => {
+      b.onclick = () => { const pt = proj(ROOM_MAP[b.dataset.pop].x, -0.5, ROOM_MAP[b.dataset.pop].z, canvas.clientWidth, canvas.clientHeight); openRoomPopup(b.dataset.pop, pt.sx, pt.sy); };
+    });
+
+    document.getElementById('ovHealth').textContent = platform.project.health_score;
+    document.getElementById('ovCards').textContent = platform.cards.length;
+    document.getElementById('ovDone').textContent = platform.cards.filter((c) => c.stage === 'done').length;
+    document.getElementById('ovEvents').textContent = platform.events.length;
+    document.getElementById('chatList').innerHTML = platform.discussions.map((m) =>
+      '<div class="pop-stat" style="padding:10px 12px;"><div class="row"><strong>' + m.actor + ' <span class="muted">(' + m.role + ')</span></strong><span class="muted mono">' + m.time + '</span></div><div style="font-size:13px;margin-top:4px;white-space:pre-wrap;">' + m.text + '</div></div>'
+    ).join('');
+
+    const fBadge = document.getElementById('kanbanFilterBadge'), fClear = document.getElementById('btnClearFilter');
+    if (kanbanFilterStage) { fBadge.style.display = 'inline-flex'; fClear.style.display = 'inline-block'; fBadge.textContent = 'Đang lọc: ' + (STAGES.find((s) => s.key === kanbanFilterStage)?.title || kanbanFilterStage); }
+    else { fBadge.style.display = 'none'; fClear.style.display = 'none'; }
+
+    document.getElementById('kanbanBoard').innerHTML = STAGES.map((st, sIdx) => {
+      const colCards = platform.cards.filter((c) => c.stage === st.key && (!kanbanFilterStage || c.stage === kanbanFilterStage));
+      return '<div class="k-col"><div class="row"><strong style="font-size:13px;">' + st.title + '</strong><span class="pill mono">' + colCards.length + '</span></div>' +
+        colCards.map((c) => {
+          const nextStage = STAGES[sIdx + 1];
+          const cnt = c.deliverables ? Object.keys(c.deliverables).length : 0;
+          return '<div class="k-card">' +
+            '<div class="row"><span class="mono muted">' + c.id + '</span><span class="pill ' + (c.stage === 'done' ? 'p-done' : c.stage === 'qg' ? 'p-warn' : 'p-run') + '" style="padding:1px 7px;">' + c.priority + '</span></div>' +
+            '<strong style="font-size:13px;">' + c.title + '</strong>' +
+            '<div class="muted">' + c.metric + '</div>' +
+            '<button class="btn" data-view="' + c.id + '">📄 Xem kết quả (' + cnt + '/7)</button>' +
+            (nextStage ? '<button class="btn btn-primary" data-move="' + c.id + '" data-next="' + nextStage.key + '">Chuyển → ' + nextStage.title + '</button>' : '<span class="pill p-done">✓ Đã PASS Quality Gate 5/5</span>') +
+          '</div>';
+        }).join('') + '</div>';
+    }).join('');
+    document.querySelectorAll('[data-view]').forEach((b) => { b.onclick = () => openDeliverables(b.dataset.view); });
+    document.querySelectorAll('[data-move]').forEach((b) => {
+      b.onclick = () => {
+        const card = platform.cards.find((c) => c.id === b.dataset.move);
+        if (!card) return;
+        const prevOwner = card.owner, stage = b.dataset.next;
+        const stageOwner = { trend: 'trend', script: 'script', qg: 'policy', director: 'director', done: 'seo' }[stage] || 'dieu-phoi';
+        card.stage = stage; card.owner = stageOwner;
+        sendRunner(prevOwner, stageOwner, 'Chuyển ' + card.id, stage === 'done' ? 'done' : 'running');
+        addEvent({ type: 'kanban_move', actor: prevOwner, target: stageOwner, card_id: card.id, status: stage === 'done' ? 'done' : 'running', msg: 'Chuyển thẻ ' + card.id + ' sang khâu ' + stage });
+        renderUI();
+      };
+    });
+
+    if (activeDelivCardId && document.getElementById('delivModal').classList.contains('open')) {
+      const c = platform.cards.find((x) => x.id === activeDelivCardId);
+      if (c) renderDelivTabs(c);
+    }
+
+    document.getElementById('teamGrid').innerHTML = platform.agents.map((a) =>
+      '<div class="pop-stat" style="padding:12px;"><div class="row"><strong>' + a.name + '</strong><span class="pill ' + (a.status === 'done' ? 'p-done' : a.status === 'revision' ? 'p-warn' : 'p-run') + '">' + a.progress_pct + '%</span></div><div class="muted mono" style="margin:3px 0 6px;">' + a.code + '</div><div style="font-size:13px;">' + a.task + '</div></div>'
+    ).join('');
+
+    document.getElementById('eventsTbody').innerHTML = platform.events.map((e) =>
+      '<tr><td class="mono muted">' + (e.ts || '').slice(11, 19) + '</td><td class="mono"><strong>' + (e.type || '') + '</strong></td><td class="mono">' + (e.actor || '') + '</td><td class="mono">' + (e.target || '') + '</td><td class="mono">' + (e.card_id || '-') + '</td><td><span class="pill ' + (e.status === 'done' ? 'p-done' : e.status === 'revision' ? 'p-warn' : 'p-run') + '">' + (e.status || '') + '</span></td><td>' + (e.msg || '') + '</td></tr>'
+    ).join('');
+  }
+
+  document.querySelectorAll('.tab').forEach((t) => { t.onclick = () => switchTab(t.dataset.tab); });
+  document.getElementById('popClose').onclick = () => { popupRoomId = null; document.getElementById('roomPopup').classList.remove('open'); };
+  document.getElementById('popOpenKanban').onclick = () => { const rm = ROOM_MAP[popupRoomId]; kanbanFilterStage = rm ? rm.stage : null; switchTab('kanban'); renderUI(); };
+  document.getElementById('popSendRunner').onclick = () => { if (popupRoomId) { sendRunner(popupRoomId, popupRoomId === 'dieu-phoi' ? 'director' : 'dieu-phoi', 'Hồ sơ!', 'running'); addEvent({ type: 'handoff', actor: popupRoomId, target: 'dieu-phoi', card_id: 'LIVE', status: 'running', msg: 'Chạy giao hồ sơ từ Popup phòng ban' }); renderUI(); } };
+  document.getElementById('btnClearFilter').onclick = () => { kanbanFilterStage = null; renderUI(); };
+  document.getElementById('btnResetDemo').onclick = () => { platform = defaultPlatform(); renderUI(); };
+  document.getElementById('btnExportJsonl').onclick = () => {
+    const content = platform.events.slice().reverse().map((e) => JSON.stringify(e)).join('\n') + '\n';
+    const blob = new Blob([content], { type: 'application/x-ndjson' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'events.jsonl'; a.click();
+  };
+
+  document.getElementById('btnOpenSettings').onclick = () => {
+    document.getElementById('inputApiKey').value = geminiConfig.apiKey;
+    document.getElementById('inputModel').value = geminiConfig.model;
+    document.getElementById('settingsModal').classList.add('open');
+  };
+  document.getElementById('btnCloseSettings').onclick = () => document.getElementById('settingsModal').classList.remove('open');
+  document.getElementById('btnSaveKey').onclick = () => {
+    geminiConfig.apiKey = document.getElementById('inputApiKey').value.trim();
+    geminiConfig.model = document.getElementById('inputModel').value;
+    try { localStorage.setItem('dp_gemini_key', geminiConfig.apiKey); localStorage.setItem('dp_gemini_model', geminiConfig.model); } catch {}
+    addEvent({ type: 'config', actor: 'dieu-phoi', target: 'all', status: 'done', msg: geminiConfig.apiKey ? 'Kích hoạt Gemini AI thật (' + geminiConfig.model + ') cho cả 9 phòng!' : 'Chuyển về Demo Mode.' });
+    document.getElementById('settingsModal').classList.remove('open');
+    renderUI();
+  };
+  document.getElementById('btnClearKey').onclick = () => {
+    geminiConfig.apiKey = ''; try { localStorage.removeItem('dp_gemini_key'); } catch {}
+    document.getElementById('inputApiKey').value = '';
+    document.getElementById('settingsModal').classList.remove('open');
+    renderUI();
+  };
+  document.getElementById('btnCloseDeliv').onclick = () => document.getElementById('delivModal').classList.remove('open');
+  document.getElementById('btnCopyAll').onclick = () => {
+    const card = platform.cards.find((c) => c.id === activeDelivCardId);
+    if (!card || !card.deliverables) return;
+    const text = Object.entries(DELIV_LABELS).map(([k, lbl]) => '=== ' + lbl + ' ===\n' + (card.deliverables[k] || '')).join('\n\n');
+    navigator.clipboard?.writeText(text);
+    document.getElementById('btnCopyAll').textContent = '✓ Đã copy!';
+    setTimeout(() => { document.getElementById('btnCopyAll').textContent = '📋 Copy trọn bộ'; }, 1500);
+  };
+
+  document.getElementById('btnTheme').onclick = () => {
+    themeMode = themeMode === 'day' ? 'night' : 'day';
+    document.body.setAttribute('data-theme', themeMode);
+    document.getElementById('btnTheme').textContent = themeMode === 'day' ? '🏢 Sáng kiến trúc' : '🌃 Đêm Hologram';
+  };
+  document.getElementById('btnSprint').onclick = () => {
+    sendRunner('dieu-phoi', 'trend', 'Brief!', 'running');
+    setTimeout(() => sendRunner('trend', 'script', 'Trend ✓', 'done'), 350);
+    setTimeout(() => sendRunner('affiliate', 'policy', 'CTA!', 'running'), 650);
+    setTimeout(() => sendRunner('visual', 'director', 'B-roll!', 'done'), 950);
+    setTimeout(() => sendRunner('seo', 'dieu-phoi', 'SEO ✓', 'done'), 1250);
+  };
+  document.getElementById('btnMeeting').onclick = () => {
+    platform.project.meeting_active = !platform.project.meeting_active;
+    gatherMeetingAtHologram(platform.project.meeting_active);
+    addEvent({ type: 'meeting', actor: 'dieu-phoi', target: 'all', status: 'running', msg: platform.project.meeting_active ? 'Triệu tập họp 9 Agent tại Phòng Hologram!' : 'Kết thúc họp 9 Agent.' });
+    renderUI();
+  };
+  document.getElementById('btnQuickRun').onclick = () => { switchTab('office'); runWorkflow('Review Edifier Lolli Spark (1,5tr) vs JBL Tune Buds 2 mùa 12.12'); };
+  document.getElementById('btnOvDispatch').onclick = () => { switchTab('office'); runWorkflow(document.getElementById('ovTitle').value); };
+  document.getElementById('btnAddCard').onclick = () => {
+    const inp = document.getElementById('newCardInput'), val = inp.value.trim(); if (!val) return; inp.value = '';
+    const id = 'CARD-' + String(platform.cards.length + 1).padStart(2, '0');
+    platform.cards.unshift({ id, title: val, stage: 'trend', owner: 'trend', priority: 'Mới', metric: 'Vừa thêm từ Kanban', deliverables: {} });
+    sendRunner('dieu-phoi', 'trend', 'Thẻ mới!', 'running');
+    addEvent({ type: 'kanban_add', actor: 'dieu-phoi', target: 'trend', card_id: id, status: 'running', msg: 'Thêm thẻ mới ' + id + ': ' + val });
+    renderUI();
+  };
+  document.getElementById('btnSendChat').onclick = async () => {
+    const inp = document.getElementById('chatInput'), val = inp.value.trim(); if (!val) return; inp.value = '';
+    platform.discussions.unshift({ actor: 'Bạn (Chủ kênh)', role: 'Chỉ đạo', time: nowHM(), text: val });
+    addEvent({ type: 'directive', actor: 'user', target: 'dieu-phoi', status: 'running', msg: val });
+    sendRunner('dieu-phoi', 'script', 'Chỉ đạo!', 'running');
+    renderUI();
+    if (geminiConfig.apiKey) {
+      try {
+        const ctxStr = platform.cards.slice(0, 5).map((c) => c.id + ' (' + c.stage + '): ' + c.title).join('; ');
+        const reply = await callGemini('dieu-phoi', 'Các thẻ hiện tại: ' + ctxStr + '\nChỉ đạo mới của chủ kênh: "' + val + '"\nHãy trả lời ngắn gọn cách phân bổ 8 phòng ban.');
+        platform.discussions.unshift({ actor: 'dieu-phoi', role: 'Giám đốc Điều phối (Gemini AI)', time: nowHM(), text: reply });
+      } catch (err) {
+        platform.discussions.unshift({ actor: 'dieu-phoi', role: 'Cảnh báo Gemini', time: nowHM(), text: 'Lỗi Gemini API: ' + err.message });
+      }
+    } else {
+      platform.discussions.unshift({ actor: 'dieu-phoi', role: 'Giám đốc Điều phối', time: nowHM(), text: 'Đã tiếp nhận chỉ đạo: "' + val + '". (Bấm nút 🔑 Cài đặt Gemini AI để mình phản hồi & chạy AI thật 100%!)' });
+    }
+    renderUI();
+  };
+
+  canvas.addEventListener('pointerdown', (e) => { dragging = true; moved = false; lx = e.clientX; ly = e.clientY; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointermove', (e) => { if (!dragging) return; const dx = e.clientX - lx, dy = e.clientY - ly; if (Math.hypot(dx, dy) > 3) moved = true; yaw += dx * 0.008; pitch = Math.max(0.22, Math.min(1.15, pitch + dy * 0.008)); lx = e.clientX; ly = e.clientY; });
+  canvas.addEventListener('pointerup', (e) => {
+    dragging = false;
+    if (!moved) {
+      const r = canvas.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+      for (let i = hitTargets.length - 1; i >= 0; i--) { if (Math.hypot(mx - hitTargets[i].x, my - hitTargets[i].y) <= hitTargets[i].r) { openRoomPopup(hitTargets[i].id, mx, my); break; } }
+    }
+  });
+  canvas.addEventListener('wheel', (e) => { e.preventDefault(); zoom = Math.max(0.55, Math.min(1.40, zoom - e.deltaY * 0.0008)); }, { passive: false });
+  document.getElementById('btnZoomIn').onclick = () => { zoom = Math.min(1.40, zoom + 0.12); };
+  document.getElementById('btnZoomOut').onclick = () => { zoom = Math.max(0.55, zoom - 0.12); };
+  document.getElementById('btnResetCam').onclick = () => { yaw = -2.50; pitch = 0.60; zoom = 0.84; };
+
+  window.addEventListener('resize', resize);
+  resize();
+  renderUI();
+  setTimeout(() => { sendRunner('affiliate', 'script', 'CTA!', 'running'); sendRunner('visual', 'director', 'B-roll!', 'done'); }, 500);
+  requestAnimationFrame(drawScene);
+</script>
+</body>
+</html>
