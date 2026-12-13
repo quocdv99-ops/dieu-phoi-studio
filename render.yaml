@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: dieu-phoi-discord-bot
+    runtime: node
+    plan: free
+    rootDir: discord-bot
+    buildCommand: npm install --omit=dev
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: DISCORD_BOT_TOKEN
+        sync: false
+      - key: GEMINI_API_KEY
+        value: ""
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash
+      - key: DISCORD_DONE_CHANNEL_ID
+        value: ""

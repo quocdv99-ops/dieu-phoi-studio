@@ -6,6 +6,7 @@
  * - Nhận báo cáo hoàn tất: Tự động tag bạn + đính kèm file .md trọn bộ 5 phòng & ghi events.jsonl
  */
 import fs from 'node:fs';
+import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -367,5 +368,45 @@ client.on('interactionCreate', async (interaction) => {
     }
   }
 });
+
+// Cloud 24/7 Health-Check Server (automatically enabled on Render / Railway / Koyeb / Fly.io when PORT is set)
+const PORT = Number(process.env.PORT || 0);
+let healthServer = null;
+if (PORT > 0) {
+  healthServer = http.createServer((req, res) => {
+    const urlPath = (req.url || '/').split('?')[0];
+    if (urlPath === '/' || urlPath === '/health') {
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({
+        ok: true,
+        service: 'dieu-phoi-discord-bot',
+        bot: client.user?.tag || 'connecting',
+        ready: client.isReady(),
+        mode: GEMINI_API_KEY ? `Gemini AI (${GEMINI_MODEL})` : 'Demo Mode',
+        activeJobs: jobs.size,
+        uptimeSec: Math.round(process.uptime())
+      }));
+      return;
+    }
+    res.writeHead(404, { 'Content-Type': 'text/plain' });
+    res.end('Not Found');
+  });
+  healthServer.listen(PORT, '0.0.0.0', () => {
+    console.log(`☁️ Cloud Health Server đang lắng nghe tại cổng ${PORT} (/health)`);
+  });
+}
+
+process.on('unhandledRejection', (err) => {
+  console.error('⚠️ Unhandled rejection:', err?.message || err);
+});
+
+function shutdown(signal) {
+  console.log(`\n🛑 Đang tắt Bot an toàn (${signal})...`);
+  if (healthServer) healthServer.close();
+  client.destroy();
+  process.exit(0);
+}
+process.on('SIGINT', () => shutdown('SIGINT'));
+process.on('SIGTERM', () => shutdown('SIGTERM'));
 
 client.login(DISCORD_BOT_TOKEN);
