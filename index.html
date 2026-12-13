@@ -95,14 +95,15 @@
           <span class="pill p-run">👨‍🚀 SPACE TECH TOWER • TẦNG 20</span>
           <strong style="font-size:16px;">DIEU-PHOI SPACE STUDIO • 5 Phòng Ban (19 Agent AI)</strong>
           <span class="pill p-gold">⭐ Duyệt 2 Tầng: NV → Trưởng Phòng → CEO</span>
-          <span id="aiModeBadge" class="pill p-warn">⚡ Demo Mode (Bấm 🔑 nối Gemini AI)</span>
+          <span id="aiModeBadge" class="pill p-warn">⚡ Demo Mode (Bấm ⚙️ nối AI)</span>
+          <span id="tiktokModeBadge" class="pill p-info" style="cursor:pointer;" title="Bấm để cấu hình Render Cloud & kết nối tài khoản TikTok">🎵 TikTok: Chưa kết nối</span>
         </div>
         <div class="muted" style="margin-top:3px;">
           Văn phòng Công nghệ Phi hành gia trên <strong>Tầng 20</strong>: Lõi Hành tinh Hologram, 2 tủ trưng bày bộ đồ Phi hành gia, mô hình tên lửa, xung quanh là cao ốc 3D chi tiết, cây cối &amp; ô tô 3D chạy ngoài đường.
         </div>
       </div>
       <div class="row" style="gap:6px;">
-        <button id="btnOpenSettings" class="btn">🔑 AI &amp; 💬 Discord</button>
+        <button id="btnOpenSettings" class="btn">⚙️ AI • TikTok • Cloud</button>
         <button id="btnQuickRun" class="btn btn-primary">▶ Chạy quy trình 2 tầng</button>
         <button id="btnMeeting" class="btn">🤝 Họp 5 Trưởng Phòng</button>
         <button id="btnTheme" class="btn">🏙️ Tầng 20 Sáng-Kính</button>
@@ -286,58 +287,119 @@
   </section>
 </div>
 
-<!-- MODAL 1: CÀI ĐẶT GEMINI API & DISCORD WEBHOOK -->
+<!-- MODAL 1: CÀI ĐẶT GEMINI AI, RENDER CLOUD, TIKTOK OAUTH, DISCORD & TELEGRAM -->
 <div id="settingsModal" class="modal-bg">
-  <div class="modal" style="max-width:560px;">
+  <div class="modal" style="max-width:660px;max-height:90vh;">
     <div class="row" style="padding:14px 16px;border-bottom:1px solid var(--border);">
-      <strong style="font-size:15px;">🔑 Kết nối Gemini AI &amp; 💬 Thông báo Discord</strong>
+      <strong style="font-size:15px;">⚙️ Kết nối Gemini AI • ☁️ Render Cloud • 🎵 TikTok • 💬 Discord • ✈️ Telegram</strong>
       <button id="btnCloseSettings" class="btn" style="padding:3px 8px;">✕</button>
     </div>
-    <div class="modal-body">
+    <div class="modal-body" style="gap:10px;">
+      <!-- 1. GEMINI AI -->
       <div class="muted">
-        <strong>1. Gemini API (Chạy AI thật 5 Phòng):</strong> Lấy Key miễn phí tại <strong>aistudio.google.com/apikey</strong>. Key chỉ lưu trong <span class="mono">localStorage</span> trình duyệt máy bạn.
+        <strong>1. 🔑 Gemini AI (Chạy AI thật 5 Phòng trên Web):</strong> Lấy Key miễn phí bắt đầu bằng <span class="mono">AIza...</span> tại <strong>aistudio.google.com/apikey</strong>.
       </div>
-      <label class="muted" style="font-weight:600;">Gemini API Key:</label>
-      <input id="inputApiKey" type="password" placeholder="AIzaSy..." />
-      <label class="muted" style="font-weight:600;">Model Gemini:</label>
-      <select id="inputModel">
-        <option value="gemini-2.5-flash">gemini-2.5-flash (Nhanh, tiết kiệm — khuyên dùng)</option>
-        <option value="gemini-2.5-pro">gemini-2.5-pro (Chuyên sâu kịch bản phức tạp)</option>
-      </select>
+      <div class="row" style="gap:8px;flex-wrap:nowrap;">
+        <input id="inputApiKey" type="password" placeholder="AIzaSy..." style="flex:1.4;" />
+        <select id="inputModel" style="flex:1;">
+          <option value="gemini-2.5-flash">gemini-2.5-flash (Khuyên dùng)</option>
+          <option value="gemini-2.5-pro">gemini-2.5-pro (Chuyên sâu)</option>
+        </select>
+      </div>
 
-      <div style="border-top:1px solid var(--border);margin:6px 0;padding-top:10px;" class="muted">
-        <strong>2. Discord Webhook (Nhận thông báo hoàn thành &amp; ký duyệt tự động):</strong> Mở Discord → Bánh răng kênh <span class="mono">#hoan-thanh</span> → <em>Integrations → Webhooks → New Webhook → Copy Webhook URL</em> rồi dán vào đây.
+      <!-- 2. RENDER CLOUD & TIKTOK AUTO-PUBLISH -->
+      <div style="border-top:1px solid var(--border);padding-top:10px;" class="muted">
+        <strong>2. ☁️ Máy chủ Render Cloud &amp; 🎵 Kết nối Tài khoản TikTok (Tự dựng .mp4 &amp; Tự đăng sau khi duyệt):</strong>
+        Dán link app Render của bạn (ví dụ <span class="mono">https://dieu-phoi-discord-bot-xxxx.onrender.com</span> — chính là link bạn gắn UptimeRobot, bỏ đuôi <span class="mono">/health</span>).
       </div>
-      <label class="muted" style="font-weight:600;">Discord Webhook URL:</label>
-      <input id="inputDiscordWebhook" type="password" placeholder="https://discord.com/api/webhooks/..." />
+      <div class="row" style="gap:6px;flex-wrap:nowrap;">
+        <input id="inputRenderUrl" type="url" placeholder="https://dieu-phoi-discord-bot-xxxx.onrender.com" style="flex:1;" />
+        <button id="btnCheckCloud" class="btn">🔍 Kiểm tra Cloud &amp; TikTok</button>
+      </div>
+      <div id="cloudStatusBox" style="padding:10px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--border);font-size:12px;line-height:1.5;">
+        Chưa kiểm tra máy chủ Render. Hãy dán link Render của bạn rồi bấm <strong>🔍 Kiểm tra Cloud &amp; TikTok</strong>.
+      </div>
+      <div class="row" style="gap:6px;justify-content:flex-start;">
+        <button id="btnConnectTikTok" class="btn btn-primary">🎵 Đăng nhập &amp; Kết nối TikTok (OAuth chính chủ)</button>
+        <button id="btnDisconnectTikTok" class="btn">Ngắt TikTok</button>
+        <select id="inputTikTokMode" style="width:auto;flex:1;min-width:200px;">
+          <option value="inbox">📥 Đẩy vào Bản nháp / Hộp thư TikTok (Gắn giỏ hàng 5s — Khuyên dùng)</option>
+          <option value="direct">🚀 Đăng thẳng tự động lên kênh TikTok (Direct Post)</option>
+        </select>
+      </div>
+      <label class="muted" style="font-weight:600;">(Cách nhanh thay thế) Webhook tự động đăng TikTok (Make.com / n8n / Zapier / Blotato / Upload-Post):</label>
+      <input id="inputTikTokWebhook" type="password" placeholder="https://hook.eu2.make.com/... (để trống nếu dùng OAuth TikTok chính chủ ở trên)" />
+
+      <!-- 3. DISCORD WEBHOOK -->
+      <div style="border-top:1px solid var(--border);padding-top:10px;" class="muted">
+        <strong>3. 💬 Discord Webhook (Báo hoàn thành &amp; gửi hồ sơ 5 phòng về Discord):</strong>
+      </div>
+      <div class="row" style="gap:6px;flex-wrap:nowrap;">
+        <input id="inputDiscordWebhook" type="password" placeholder="https://discord.com/api/webhooks/..." style="flex:1;" />
+        <button id="btnTestDiscord" class="btn">🧪 Thử Discord</button>
+      </div>
       <div id="discordTestStatus" class="muted" style="font-weight:600;"></div>
 
-      <div class="row" style="justify-content:space-between;margin-top:6px;">
-        <button id="btnTestDiscord" class="btn">🧪 Gửi tin thử về Discord</button>
-        <div class="row" style="gap:6px;">
-          <button id="btnClearKey" class="btn">Xóa cấu hình</button>
-          <button id="btnSaveKey" class="btn btn-primary">Lưu &amp; Kích hoạt</button>
-        </div>
+      <!-- 4. TELEGRAM BOT -->
+      <div style="border-top:1px solid var(--border);padding-top:10px;" class="muted">
+        <strong>4. ✈️ Telegram Bot (Tùy chọn nhận báo hoàn thành &amp; báo đăng TikTok):</strong>
+      </div>
+      <div class="row" style="gap:6px;flex-wrap:nowrap;">
+        <input id="inputTgToken" type="password" placeholder="Telegram Bot Token (từ @BotFather)" style="flex:1.2;" />
+        <input id="inputTgChatId" type="text" placeholder="Chat ID (từ @userinfobot)" style="flex:0.8;" />
+        <button id="btnTestTelegram" class="btn">🧪 Thử TG</button>
+      </div>
+      <div id="tgTestStatus" class="muted" style="font-weight:600;"></div>
+
+      <div class="row" style="justify-content:flex-end;gap:6px;margin-top:6px;border-top:1px solid var(--border);padding-top:10px;">
+        <button id="btnClearKey" class="btn">Xóa cấu hình</button>
+        <button id="btnSaveKey" class="btn btn-primary">💾 Lưu &amp; Kích hoạt tất cả</button>
       </div>
     </div>
   </div>
 </div>
 
-<!-- MODAL 2: XEM KẾT QUẢ 5 PHÒNG BAN -->
+<!-- MODAL 2: XEM KẾT QUẢ 5 PHÒNG BAN + DỰNG VIDEO .MP4 & DUYỆT ĐĂNG TIKTOK -->
 <div id="delivModal" class="modal-bg">
-  <div class="modal">
+  <div class="modal" style="max-width:860px;">
     <div class="row" style="padding:14px 16px;border-bottom:1px solid var(--border);">
       <div>
         <strong id="delivTitle" style="font-size:15px;">Hồ sơ 5 Phòng Ban (Đã có chữ ký Trưởng phòng)</strong>
         <div id="delivSub" class="muted"></div>
       </div>
       <div class="row" style="gap:6px;">
-        <button id="btnSendDelivDiscord" class="btn btn-success">📨 Gửi sang Discord</button>
-        <button id="btnCopyAll" class="btn btn-primary">📋 Copy trọn bộ 5 Phòng</button>
+        <button id="btnSendDelivDiscord" class="btn btn-success">📨 Gửi Discord</button>
+        <button id="btnCopyAll" class="btn">📋 Copy 5 Phòng</button>
         <button id="btnCloseDeliv" class="btn" style="padding:3px 8px;">✕</button>
       </div>
     </div>
     <div class="modal-body">
+      <!-- STUDIO DỰNG VIDEO .MP4 & DUYỆT ĐĂNG TIKTOK -->
+      <div style="padding:12px;border-radius:12px;background:var(--surface);border:1px solid var(--border);display:flex;flex-direction:column;gap:8px;">
+        <div class="row">
+          <strong style="font-size:13px;">🎬 Phòng 4 &amp; 5: Tự động Dựng Video .mp4 (9:16) → Duyệt &amp; Tự Đăng TikTok</strong>
+          <span id="videoRenderStatus" class="muted" style="font-weight:600;">Sẵn sàng dựng từ kịch bản 5 phòng</span>
+        </div>
+        <div class="row" style="gap:6px;flex-wrap:nowrap;">
+          <input id="inputVideoMediaUrl" type="url" placeholder="(Tùy chọn) Dán link ảnh sản phẩm https://... để ghép làm nền video 9:16" style="flex:1;" />
+          <button id="btnRenderMp4" class="btn btn-primary">🎬 Tự dựng Video .mp4 (9:16)</button>
+        </div>
+        <div id="videoPreviewBox" style="display:none;gap:12px;align-items:flex-start;flex-wrap:wrap;padding-top:6px;border-top:1px dashed var(--border);">
+          <video id="videoPreviewPlayer" controls playsinline style="width:180px;height:320px;border-radius:10px;background:#000;object-fit:cover;border:1px solid var(--border);"></video>
+          <div style="flex:1;min-width:240px;display:flex;flex-direction:column;gap:8px;">
+            <div id="videoMetaText" class="muted" style="font-weight:600;"></div>
+            <label class="muted" style="font-weight:600;">Caption &amp; Hashtag khi đăng TikTok:</label>
+            <textarea id="inputTikTokCaption" rows="3" style="width:100%;font-size:12px;padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--text);"></textarea>
+            <div class="row" style="justify-content:flex-start;gap:6px;">
+              <button id="btnPublishTikTokInbox" class="btn btn-success">📥 Duyệt &amp; Đẩy Bản Nháp TikTok</button>
+              <button id="btnPublishTikTokDirect" class="btn btn-primary">🚀 Duyệt &amp; Đăng Thẳng TikTok</button>
+              <a id="btnDownloadMp4" class="btn" download target="_blank" rel="noopener" style="text-decoration:none;">⬇️ Tải .mp4</a>
+            </div>
+            <div id="tiktokPublishStatus" class="muted" style="font-weight:700;"></div>
+          </div>
+        </div>
+      </div>
+
       <div id="delivTabs" class="row" style="justify-content:flex-start;gap:5px;"></div>
       <div id="delivContent" class="deliv-pre"></div>
     </div>
@@ -353,8 +415,15 @@
   const geminiConfig = {
     apiKey: (function () { try { return localStorage.getItem('dp_gemini_key') || ''; } catch { return ''; } })(),
     model: (function () { try { return localStorage.getItem('dp_gemini_model') || 'gemini-2.5-flash'; } catch { return 'gemini-2.5-flash'; } })(),
-    discordWebhook: (function () { try { return localStorage.getItem('dp_discord_webhook') || ''; } catch { return ''; } })()
+    discordWebhook: (function () { try { return localStorage.getItem('dp_discord_webhook') || ''; } catch { return ''; } })(),
+    renderUrl: (function () { try { return localStorage.getItem('dp_render_url') || ''; } catch { return ''; } })(),
+    tiktokMode: (function () { try { return localStorage.getItem('dp_tiktok_mode') || 'inbox'; } catch { return 'inbox'; } })(),
+    tiktokWebhook: (function () { try { return localStorage.getItem('dp_tiktok_webhook') || ''; } catch { return ''; } })(),
+    tgToken: (function () { try { return localStorage.getItem('dp_tg_token') || ''; } catch { return ''; } })(),
+    tgChatId: (function () { try { return localStorage.getItem('dp_tg_chat_id') || ''; } catch { return ''; } })()
   };
+  let cloudTikTokState = { checked: false, connected: false, configured: false, user: null, redirectUri: '', authUrl: '' };
+  let activeRenderedVideo = null;
 
   const DEPTS = [
     { id: 'dept-exec',    name: '👑 Ban Điều Hành CEO',            short: '👑 CEO dieu-phoi', stage: 'done',     accent: '#2563eb', managerId: 'dieu-phoi', pod: [-1.55, 1.55, -4.15, -2.35] },
@@ -1380,6 +1449,12 @@
     document.getElementById('delivTitle').textContent = card.id + ' — ' + card.title;
     document.getElementById('delivSub').textContent = card.metric;
     activeDelivKey = Object.keys(DELIV_LABELS).find((k) => card.deliverables && card.deliverables[k]) || 'dept-trend';
+    activeRenderedVideo = null;
+    document.getElementById('videoPreviewBox').style.display = 'none';
+    document.getElementById('videoPreviewPlayer').removeAttribute('src');
+    document.getElementById('videoRenderStatus').textContent = geminiConfig.renderUrl ? '✅ Sẵn sàng dựng .mp4 qua Render Cloud' : '⚠️ Chưa dán link Render Cloud (bấm ⚙️ AI • TikTok • Cloud)';
+    document.getElementById('tiktokPublishStatus').textContent = '';
+    document.getElementById('inputTikTokCaption').value = card.title + ' #reviewcongnghe #tiktokshop #techreview';
     renderDelivTabs(card);
     document.getElementById('delivModal').classList.add('open');
   }
@@ -1547,14 +1622,114 @@
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'events.jsonl'; a.click();
   };
 
-  document.getElementById('btnOpenSettings').onclick = () => {
+  function normalizeRenderUrl(raw) {
+    return String(raw || '').trim().replace(/\/+(health|api\/.*)?$/i, '').replace(/\/+$/, '');
+  }
+
+  function updateTikTokBadge() {
+    const b = document.getElementById('tiktokModeBadge');
+    if (!b) return;
+    if (cloudTikTokState.connected) {
+      b.className = 'pill p-done';
+      b.textContent = '🎵 TikTok: ' + (cloudTikTokState.user?.display_name || 'Đã kết nối ✓');
+    } else if (geminiConfig.tiktokWebhook || cloudTikTokState.webhookConfigured) {
+      b.className = 'pill p-done';
+      b.textContent = '🎵 TikTok: Webhook Auto ✓';
+    } else if (geminiConfig.renderUrl) {
+      b.className = 'pill p-warn';
+      b.textContent = '🎵 TikTok: Bấm để cấp quyền';
+    } else {
+      b.className = 'pill p-info';
+      b.textContent = '🎵 TikTok: Chưa kết nối';
+    }
+  }
+
+  async function checkCloudTikTokStatus(rawUrl) {
+    const base = normalizeRenderUrl(rawUrl || geminiConfig.renderUrl);
+    const box = document.getElementById('cloudStatusBox');
+    if (!base) {
+      if (box) box.innerHTML = '⚠️ Hãy dán link Render của bạn (ví dụ <span class="mono">https://dieu-phoi-discord-bot-xxxx.onrender.com</span>) rồi bấm <strong>🔍 Kiểm tra Cloud &amp; TikTok</strong>.';
+      updateTikTokBadge();
+      return;
+    }
+    if (box) box.innerHTML = '⏳ Đang kết nối máy chủ Render <span class="mono">' + base + '</span>...';
+    try {
+      const res = await fetch(base + '/api/tiktok/status');
+      const data = await res.json();
+      if (!res.ok || !data.ok) throw new Error(data.error || ('HTTP ' + res.status));
+      cloudTikTokState = { checked: true, ...data };
+      const redirectUri = data.redirectUri || (base + '/auth/tiktok/callback');
+      if (box) {
+        box.innerHTML =
+          '<div><strong>☁️ Máy chủ Render:</strong> <span style="color:var(--success);font-weight:700;">Đang hoạt động ✓</span> ' +
+          (data.hasFfmpeg ? '• <span style="color:var(--success);">FFmpeg dựng .mp4 sẵn sàng ✓</span>' : '') + '</div>' +
+          '<div><strong>🎵 Tài khoản TikTok (OAuth chính chủ):</strong> ' +
+          (data.connected
+            ? '<span style="color:var(--success);font-weight:700;">Đã kết nối: ' + (data.user?.display_name || 'TikTok') + ' ✓</span>'
+            : data.configured
+              ? '<span style="color:var(--warning);font-weight:700;">Đã có Client Key — Bấm nút xanh "🎵 Đăng nhập & Kết nối TikTok" ngay bên dưới!</span>'
+              : '<span style="color:var(--warning);font-weight:700;">Chưa gắn TIKTOK_CLIENT_KEY &amp; TIKTOK_CLIENT_SECRET trên Render</span> (hoặc dán Webhook tự động đăng bên dưới).') + '</div>' +
+          '<div style="margin-top:4px;" class="muted"><strong>Redirect URI</strong> (dán vào TikTok Developer Portal → Login Kit): <span class="mono">' + redirectUri + '</span></div>';
+      }
+      updateTikTokBadge();
+    } catch (err) {
+      cloudTikTokState = { checked: false, connected: false, configured: false, user: null, redirectUri: base + '/auth/tiktok/callback', authUrl: base + '/auth/tiktok' };
+      if (box) {
+        box.innerHTML = '❌ Không kết nối được tới <span class="mono">' + base + '</span> (' + err.message + '). Hãy kiểm tra Render đã báo <strong>Live</strong> bản mới nhất chưa!';
+      }
+      updateTikTokBadge();
+    }
+  }
+
+  function openSettingsModal() {
     document.getElementById('inputApiKey').value = geminiConfig.apiKey;
     document.getElementById('inputModel').value = geminiConfig.model;
+    document.getElementById('inputRenderUrl').value = geminiConfig.renderUrl;
+    document.getElementById('inputTikTokMode').value = geminiConfig.tiktokMode || 'inbox';
+    document.getElementById('inputTikTokWebhook').value = geminiConfig.tiktokWebhook;
     document.getElementById('inputDiscordWebhook').value = geminiConfig.discordWebhook;
+    document.getElementById('inputTgToken').value = geminiConfig.tgToken;
+    document.getElementById('inputTgChatId').value = geminiConfig.tgChatId;
     document.getElementById('discordTestStatus').textContent = geminiConfig.discordWebhook ? '✅ Đã gắn Discord Webhook — tự động bắn thông báo khi TP/CEO duyệt!' : '';
+    document.getElementById('tgTestStatus').textContent = (geminiConfig.tgToken && geminiConfig.tgChatId) ? '✅ Đã lưu cấu hình Telegram Bot!' : '';
     document.getElementById('settingsModal').classList.add('open');
-  };
+    if (geminiConfig.renderUrl) checkCloudTikTokStatus(geminiConfig.renderUrl);
+  }
+
+  document.getElementById('btnOpenSettings').onclick = openSettingsModal;
+  document.getElementById('tiktokModeBadge').onclick = openSettingsModal;
   document.getElementById('btnCloseSettings').onclick = () => document.getElementById('settingsModal').classList.remove('open');
+
+  document.getElementById('btnCheckCloud').onclick = () => {
+    const clean = normalizeRenderUrl(document.getElementById('inputRenderUrl').value);
+    document.getElementById('inputRenderUrl').value = clean;
+    geminiConfig.renderUrl = clean;
+    try { localStorage.setItem('dp_render_url', clean); } catch {}
+    checkCloudTikTokStatus(clean);
+  };
+
+  document.getElementById('btnConnectTikTok').onclick = () => {
+    const base = normalizeRenderUrl(document.getElementById('inputRenderUrl').value || geminiConfig.renderUrl);
+    if (!base) {
+      alert('Hãy dán link máy chủ Render của bạn (dạng https://....onrender.com) vào ô phía trên trước nhé!');
+      return;
+    }
+    geminiConfig.renderUrl = base;
+    try { localStorage.setItem('dp_render_url', base); } catch {}
+    window.open(base + '/auth/tiktok', '_blank', 'noopener');
+  };
+
+  document.getElementById('btnDisconnectTikTok').onclick = async () => {
+    const base = normalizeRenderUrl(document.getElementById('inputRenderUrl').value || geminiConfig.renderUrl);
+    if (!base) return;
+    try {
+      await fetch(base + '/api/tiktok/disconnect', { method: 'POST' });
+      await checkCloudTikTokStatus(base);
+    } catch (err) {
+      alert('Lỗi ngắt kết nối TikTok: ' + err.message);
+    }
+  };
+
   document.getElementById('btnTestDiscord').onclick = async () => {
     const url = document.getElementById('inputDiscordWebhook').value.trim();
     const stEl = document.getElementById('discordTestStatus');
@@ -1568,31 +1743,154 @@
     stEl.textContent = ok ? '✅ Đã gửi thành công! Mở Discord kiểm tra tin nhắn ngay nhé.' : '❌ Không gửi được — kiểm tra lại Webhook URL xem có bị thiếu ký tự không.';
     stEl.style.color = ok ? 'var(--success)' : 'var(--danger)';
   };
+
+  document.getElementById('btnTestTelegram').onclick = async () => {
+    const token = document.getElementById('inputTgToken').value.trim();
+    const chatId = document.getElementById('inputTgChatId').value.trim();
+    const base = normalizeRenderUrl(document.getElementById('inputRenderUrl').value || geminiConfig.renderUrl);
+    const stEl = document.getElementById('tgTestStatus');
+    if (!token || !chatId) { stEl.textContent = '⚠️ Hãy điền đủ cả Telegram Bot Token và Chat ID.'; stEl.style.color = 'var(--warning)'; return; }
+    stEl.textContent = '⏳ Đang gửi tin thử sang Telegram...'; stEl.style.color = 'var(--primary)';
+    try {
+      const url = base ? (base + '/api/telegram/test') : ('https://api.telegram.org/bot' + encodeURIComponent(token) + '/sendMessage');
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(base ? { token, chatId } : { chat_id: chatId, text: '✅ DIEU-PHOI SPACE STUDIO đã kết nối Telegram thành công!' })
+      });
+      stEl.textContent = res.ok ? '✅ Đã gửi tin thử sang Telegram thành công!' : '❌ Không gửi được Telegram (HTTP ' + res.status + '). Kiểm tra lại Token & Chat ID!';
+      stEl.style.color = res.ok ? 'var(--success)' : 'var(--danger)';
+    } catch (err) {
+      stEl.textContent = '❌ Lỗi gửi Telegram: ' + err.message;
+      stEl.style.color = 'var(--danger)';
+    }
+  };
+
   document.getElementById('btnSaveKey').onclick = () => {
     geminiConfig.apiKey = document.getElementById('inputApiKey').value.trim();
     geminiConfig.model = document.getElementById('inputModel').value;
+    geminiConfig.renderUrl = normalizeRenderUrl(document.getElementById('inputRenderUrl').value);
+    geminiConfig.tiktokMode = document.getElementById('inputTikTokMode').value || 'inbox';
+    geminiConfig.tiktokWebhook = document.getElementById('inputTikTokWebhook').value.trim();
     geminiConfig.discordWebhook = document.getElementById('inputDiscordWebhook').value.trim();
+    geminiConfig.tgToken = document.getElementById('inputTgToken').value.trim();
+    geminiConfig.tgChatId = document.getElementById('inputTgChatId').value.trim();
     try {
       localStorage.setItem('dp_gemini_key', geminiConfig.apiKey);
       localStorage.setItem('dp_gemini_model', geminiConfig.model);
+      localStorage.setItem('dp_render_url', geminiConfig.renderUrl);
+      localStorage.setItem('dp_tiktok_mode', geminiConfig.tiktokMode);
+      localStorage.setItem('dp_tiktok_webhook', geminiConfig.tiktokWebhook);
       localStorage.setItem('dp_discord_webhook', geminiConfig.discordWebhook);
+      localStorage.setItem('dp_tg_token', geminiConfig.tgToken);
+      localStorage.setItem('dp_tg_chat_id', geminiConfig.tgChatId);
     } catch {}
-    addEvent({ type: 'config', actor: 'dieu-phoi', target: 'all', status: 'done', msg: (geminiConfig.apiKey ? 'Kích hoạt Gemini AI (' + geminiConfig.model + ')' : 'Demo Mode') + (geminiConfig.discordWebhook ? ' + Đã bật thông báo Discord Webhook!' : '') });
+    addEvent({ type: 'config', actor: 'dieu-phoi', target: 'all', status: 'done', msg: (geminiConfig.apiKey ? 'Bật Gemini AI (' + geminiConfig.model + ')' : 'Demo Mode') + (geminiConfig.renderUrl ? ' + Nối Render Cloud' : '') + (geminiConfig.tiktokWebhook ? ' + Webhook TikTok' : '') + (geminiConfig.discordWebhook ? ' + Discord' : '') });
     document.getElementById('settingsModal').classList.remove('open');
+    updateTikTokBadge();
+    if (geminiConfig.renderUrl) checkCloudTikTokStatus(geminiConfig.renderUrl);
     renderUI();
   };
+
   document.getElementById('btnClearKey').onclick = () => {
-    geminiConfig.apiKey = ''; geminiConfig.discordWebhook = '';
-    try { localStorage.removeItem('dp_gemini_key'); localStorage.removeItem('dp_discord_webhook'); } catch {}
-    document.getElementById('inputApiKey').value = '';
-    document.getElementById('inputDiscordWebhook').value = '';
+    geminiConfig.apiKey = ''; geminiConfig.discordWebhook = ''; geminiConfig.renderUrl = ''; geminiConfig.tiktokWebhook = ''; geminiConfig.tgToken = ''; geminiConfig.tgChatId = '';
+    try {
+      ['dp_gemini_key', 'dp_discord_webhook', 'dp_render_url', 'dp_tiktok_webhook', 'dp_tg_token', 'dp_tg_chat_id'].forEach((k) => localStorage.removeItem(k));
+    } catch {}
+    ['inputApiKey', 'inputDiscordWebhook', 'inputRenderUrl', 'inputTikTokWebhook', 'inputTgToken', 'inputTgChatId'].forEach((id) => { document.getElementById(id).value = ''; });
     document.getElementById('settingsModal').classList.remove('open');
+    updateTikTokBadge();
     renderUI();
   };
+
   document.getElementById('btnCloseDeliv').onclick = () => document.getElementById('delivModal').classList.remove('open');
+
+  document.getElementById('btnRenderMp4').onclick = async () => {
+    const base = normalizeRenderUrl(geminiConfig.renderUrl);
+    const st = document.getElementById('videoRenderStatus');
+    if (!base) {
+      alert('Hãy bấm "⚙️ AI • TikTok • Cloud" và dán link máy chủ Render của bạn trước để Phòng 4 dựng video .mp4 nhé!');
+      openSettingsModal();
+      return;
+    }
+    const card = platform.cards.find((c) => c.id === activeDelivCardId);
+    if (!card) return;
+    const btn = document.getElementById('btnRenderMp4');
+    btn.disabled = true;
+    btn.textContent = '⏳ Đang dựng .mp4 (15–25s)...';
+    st.textContent = '🎬 Phòng 4 (FFmpeg + TTS) đang ghép cảnh dọc 9:16...';
+    st.style.color = 'var(--primary)';
+    try {
+      const scriptText = [card.deliverables?.['dept-content'], card.deliverables?.['dept-trend']].filter(Boolean).join('\n');
+      const res = await fetch(base + '/api/video/render', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          jobId: card.id,
+          topic: card.title,
+          script: scriptText,
+          mediaUrl: document.getElementById('inputVideoMediaUrl').value.trim()
+        })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) throw new Error(data.error || ('HTTP ' + res.status));
+      activeRenderedVideo = data;
+      const vidUrl = data.videoUrl.startsWith('http') ? data.videoUrl : (base + data.videoUrl);
+      document.getElementById('videoPreviewPlayer').src = vidUrl;
+      document.getElementById('btnDownloadMp4').href = vidUrl;
+      document.getElementById('videoMetaText').textContent = '✅ Đã dựng xong 9:16 (.mp4) • ' + Math.round(data.sizeBytes / 1024) + ' KB • ' + data.durationSec + ' giây' + (data.hasVoiceover ? ' • Có giọng đọc tiếng Việt ✓' : '');
+      document.getElementById('videoPreviewBox').style.display = 'flex';
+      st.textContent = '✅ Dựng video .mp4 thành công! Xem thử rồi bấm Duyệt Đăng TikTok.';
+      st.style.color = 'var(--success)';
+      addEvent({ type: 'video_render', actor: 'mgr-studio', target: 'user', card_id: card.id, status: 'done', msg: 'Phòng 4 dựng xong ' + data.filename + ' (' + data.durationSec + 's)' });
+    } catch (err) {
+      st.textContent = '❌ Lỗi dựng video: ' + err.message;
+      st.style.color = 'var(--danger)';
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '🎬 Tự dựng Video .mp4 (9:16)';
+    }
+  };
+
+  async function publishActiveVideoToTikTok(mode) {
+    const base = normalizeRenderUrl(geminiConfig.renderUrl);
+    const st = document.getElementById('tiktokPublishStatus');
+    if (!base) { openSettingsModal(); return; }
+    if (!activeRenderedVideo) { alert('Hãy bấm "🎬 Tự dựng Video .mp4 (9:16)" trước để xem duyệt rồi mới đăng TikTok nhé!'); return; }
+    const card = platform.cards.find((c) => c.id === activeDelivCardId);
+    st.textContent = mode === 'direct' ? '🚀 Đang đẩy thẳng video .mp4 lên TikTok...' : '📥 Đang đẩy video .mp4 vào Bản nháp / Hộp thư TikTok...';
+    st.style.color = 'var(--primary)';
+    try {
+      const res = await fetch(base + '/api/tiktok/publish', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          filename: activeRenderedVideo.filename,
+          videoUrl: activeRenderedVideo.videoUrl,
+          title: card ? card.title : 'Review Công Nghệ',
+          caption: document.getElementById('inputTikTokCaption').value.trim(),
+          mode,
+          webhookUrl: geminiConfig.tiktokWebhook || ''
+        })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) throw new Error(data.error || ('HTTP ' + res.status));
+      st.textContent = '✅ ' + data.message;
+      st.style.color = 'var(--success)';
+      addEvent({ type: 'tiktok_publish', actor: 'mgr-growth', target: 'tiktok', card_id: card?.id || 'LIVE', status: 'done', msg: data.message });
+      notifyDiscord('🎵 ĐÃ DUYỆT & ĐẨY VIDEO LÊN TIKTOK!', data.message, 0x10b981, [{ name: 'Chủ đề', value: card?.title || '', inline: false }]);
+    } catch (err) {
+      st.textContent = '❌ ' + err.message;
+      st.style.color = 'var(--danger)';
+    }
+  }
+
+  document.getElementById('btnPublishTikTokInbox').onclick = () => publishActiveVideoToTikTok('inbox');
+  document.getElementById('btnPublishTikTokDirect').onclick = () => publishActiveVideoToTikTok('direct');
+
   document.getElementById('btnSendDelivDiscord').onclick = async () => {
     const btn = document.getElementById('btnSendDelivDiscord');
-    if (!geminiConfig.discordWebhook) { alert('Hãy bấm nút "🔑 AI & 💬 Discord" và dán Discord Webhook URL trước nhé!'); return; }
+    if (!geminiConfig.discordWebhook) { alert('Hãy bấm nút "⚙️ AI • TikTok • Cloud" và dán Discord Webhook URL trước nhé!'); return; }
     const card = platform.cards.find((c) => c.id === activeDelivCardId);
     if (!card || !card.deliverables) return;
     btn.textContent = '⏳ Đang gửi...';
@@ -1601,7 +1899,7 @@
     }));
     const ok = await notifyDiscord('📦 HỒ SƠ HOÀN CHỈNH: ' + card.id + ' — ' + card.title, card.metric || 'Đã qua 5 Trưởng phòng ký duyệt!', 0x22c55e, fields);
     btn.textContent = ok ? '✓ Đã gửi Discord!' : '❌ Lỗi gửi Discord';
-    setTimeout(() => { btn.textContent = '📨 Gửi sang Discord'; }, 2000);
+    setTimeout(() => { btn.textContent = '📨 Gửi Discord'; }, 2000);
   };
   document.getElementById('btnCopyAll').onclick = () => {
     const card = platform.cards.find((c) => c.id === activeDelivCardId);
@@ -1609,8 +1907,10 @@
     const text = Object.entries(DELIV_LABELS).map(([k, lbl]) => '=== ' + lbl + ' ===\n' + (card.deliverables[k] || '')).join('\n\n');
     navigator.clipboard?.writeText(text);
     document.getElementById('btnCopyAll').textContent = '✓ Đã copy!';
-    setTimeout(() => { document.getElementById('btnCopyAll').textContent = '📋 Copy trọn bộ 5 Phòng'; }, 1500);
+    setTimeout(() => { document.getElementById('btnCopyAll').textContent = '📋 Copy 5 Phòng'; }, 1500);
   };
+  updateTikTokBadge();
+  if (geminiConfig.renderUrl) checkCloudTikTokStatus(geminiConfig.renderUrl);
 
   document.getElementById('btnTheme').onclick = () => {
     themeMode = themeMode === 'day' ? 'night' : 'day';

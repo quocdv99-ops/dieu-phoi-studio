@@ -25,6 +25,17 @@ import {
   AttachmentBuilder,
   Events
 } from 'discord.js';
+import { renderTikTokVideo, RENDERS_DIR, getFfmpegPath } from './video-engine.mjs';
+import {
+  getTikTokConfig,
+  loadTikTokTokens,
+  clearTikTokTokens,
+  createTikTokAuthUrl,
+  exchangeTikTokCode,
+  publishVideoToTikTok,
+  notifyTelegram,
+  getPublicBaseUrl
+} from './tiktok-api.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const EVENTS_FILE = path.join(__dirname, 'events.jsonl');
@@ -194,10 +205,23 @@ async function finishJob(client, channel, job) {
     )
     .setTimestamp();
 
+  const renderRow = new ActionRowBuilder().addComponents(
+    new ButtonBuilder()
+      .setCustomId(`render:${job.id}:0`)
+      .setLabel('🎬 Dựng Video .mp4 (9:16) Xem Trước')
+      .setStyle(ButtonStyle.Primary)
+  );
+
   logEvent({ type: 'ceo_pass', actor: 'dieu-phoi', target: 'discord', card_id: job.id, status: 'done', msg: `Hoàn tất 5/5 phòng cho ${job.topic}` });
+  notifyTelegram(`🎉 <b>DIEU-PHOI PASS 5/5 [${job.id}]</b>\nChủ đề: ${job.topic}\nSẵn sàng dựng .mp4 & duyệt đăng TikTok!`);
 
   const targetChannel = (DONE_CHANNEL_ID && await client.channels.fetch(DONE_CHANNEL_ID).catch(() => null)) || channel;
-  await targetChannel.send({ content: `🔔 <@${job.userId}> Dự án **${job.id}** đã hoàn thành 5/5 phòng!`, embeds: [embed], files: [file] });
+  await targetChannel.send({
+    content: `🔔 <@${job.userId}> Dự án **${job.id}** đã hoàn thành 5/5 phòng! Bấm nút bên dưới để **Phòng 4 tự động dựng video .mp4 (9:16)** gửi bạn xem trước rồi duyệt đăng TikTok:`,
+    embeds: [embed],
+    files: [file],
+    components: [renderRow]
+  });
 }
 
 const client = new Client({ intents: [GatewayIntentBits.Guilds] });
@@ -206,7 +230,11 @@ const slashCommands = [
   new SlashCommandBuilder()
     .setName('giaoviec')
     .setDescription('Giao chủ đề video TikTok mới cho CEO dieu-phoi & 5 Phòng ban (19 Agent)')
-    .addStringOption((opt) => opt.setName('chude').setDescription('Tên sản phẩm hoặc chủ đề video review').setRequired(true)),
+    .addStringOption((opt) => opt.setName('chude').setDescription('Tên sản phẩm hoặc chủ đề video review').setRequired(true))
+    .addAttachmentOption((opt) => opt.setName('anh').setDescription('(Tùy chọn) Đính kèm ảnh sản phẩm để Phòng 4 tự ghép vào video .mp4').setRequired(false)),
+  new SlashCommandBuilder()
+    .setName('tiktok')
+    .setDescription('Kiểm tra trạng thái & lấy link kết nối tài khoản TikTok (OAuth chính chủ)'),
   new SlashCommandBuilder()
     .setName('trangthai')
     .setDescription('Xem trạng thái các dự án video đang chạy và tiến độ duyệt 5 Phòng ban'),
@@ -221,7 +249,7 @@ async function registerGuildCommands(guild) {
   const rest = new REST({ version: '10' }).setToken(DISCORD_BOT_TOKEN);
   try {
     await rest.put(Routes.applicationGuildCommands(client.user.id, guild.id), { body: slashCommands });
-    console.log(`✅ Đã bật ngay lệnh /giaoviec, /trangthai, /sodophong tại Server: "${guild.name}"`);
+    console.log(`✅ Đã bật ngay lệnh /giaoviec, /tiktok, /trangthai, /sodophong tại Server: "${guild.name}"`);
   } catch (err) {
     console.error(`⚠️ Không đăng ký được lệnh ở Server "${guild.name}": ${err.message} (Hãy mời lại Bot có tick cả "bot" và "applications.commands"!)`);
   }
@@ -285,10 +313,46 @@ client.on('interactionCreate', async (interaction) => {
       return;
     }
 
+    if (interaction.commandName === 'tiktok') {
+      const cfg = getTikTokConfig();
+      const stored = loadTikTokTokens();
+      const authLink = cfg.publicBaseUrl ? `${cfg.publicBaseUrl}/auth/tiktok` : '(Chưa có PUBLIC_BASE_URL trên Render)';
+      const embed = new EmbedBuilder()
+        .setColor(stored ? 0x10b981 : 0xf43f5e)
+        .setTitle('🎵 Trạng thái Kết nối Tài khoản TikTok (Chính chủ OAuth2)')
+        .addFields(
+          {
+            name: 'Tài khoản TikTok',
+            value: stored ? `✅ Đã kết nối: **${stored.user?.display_name || 'TikTok Account'}**` : '⏳ Chưa kết nối OAuth TikTok',
+            inline: false
+          },
+          {
+            name: 'Webhook tự động đăng dự phòng',
+            value: cfg.webhookUrl ? '✅ Đã cấu hình Webhook (Make/n8n/Upload-Post)' : '➖ Chưa cấu hình',
+            inline: true
+          },
+          {
+            name: 'Link cấp quyền TikTok 1 chạm',
+            value: cfg.clientKey ? `[👉 Bấm để Đăng nhập & Cấp quyền TikTok](${authLink})` : '⚠️ Chưa điền `TIKTOK_CLIENT_KEY` & `TIKTOK_CLIENT_SECRET` trên Render Environment',
+            inline: false
+          },
+          {
+            name: 'Redirect URI (dán vào TikTok Developer Portal)',
+            value: `\`${cfg.redirectUri || 'https://<app-cua-ban>.onrender.com/auth/tiktok/callback'}\``,
+            inline: false
+          }
+        )
+        .setFooter({ text: 'Sau khi duyệt video .mp4, Bot sẽ đẩy vào Bản nháp TikTok (gắn giỏ hàng 5s) hoặc Đăng thẳng!' });
+      await interaction.reply({ embeds: [embed], ephemeral: true });
+      return;
+    }
+
     if (interaction.commandName === 'giaoviec') {
       const topic = interaction.options.getString('chude', true).trim();
+      const imgAttachment = interaction.options.getAttachment('anh');
+      const mediaUrl = imgAttachment?.contentType?.startsWith('image/') ? imgAttachment.url : '';
       const jobId = 'TASK-' + String(jobCounter++).padStart(2, '0');
-      const job = { id: jobId, topic, userId: interaction.user.id, step: 0, done: false, outputs: {} };
+      const job = { id: jobId, topic, mediaUrl, userId: interaction.user.id, step: 0, done: false, outputs: {}, videoPath: '', videoFilename: '' };
       jobs.set(jobId, job);
 
       await interaction.deferReply();
@@ -298,7 +362,7 @@ client.on('interactionCreate', async (interaction) => {
         const out = await runDeptAI(PIPELINE[0], topic, '');
         job.outputs[PIPELINE[0].id] = out;
         await interaction.editReply({
-          content: `🚀 **CEO dieu-phoi** đã tiếp nhận **[${jobId}]** và chuyển xuống **Phòng 1**! Mời bạn xem và duyệt:`,
+          content: `🚀 **CEO dieu-phoi** đã tiếp nhận **[${jobId}]**${mediaUrl ? ' (kèm ảnh sản phẩm cho Phòng 4 dựng video!)' : ''} và chuyển xuống **Phòng 1**! Mời bạn xem và duyệt:`,
           embeds: [buildDeptEmbed(job, 0, out)],
           components: buildApprovalButtons(jobId, 0)
         });
@@ -367,6 +431,72 @@ client.on('interactionCreate', async (interaction) => {
       } catch (err) {
         await statusMsg.edit(`❌ Lỗi trong quá trình chạy tự động: \`${err.message}\``);
       }
+      return;
+    }
+
+    if (action === 'render') {
+      const statusMsg = await interaction.channel.send(`🎬 **Phòng 4 (Studio AI & FFmpeg)** đang tự động dựng video dọc **9:16 (.mp4)** + giọng đọc AI tiếng Việt cho **[${jobId}]**... *(chờ ~15–25 giây)*`);
+      try {
+        const scriptText = [job.outputs['dept-content'], job.outputs['dept-trend']].filter(Boolean).join('\n');
+        const result = await renderTikTokVideo({
+          jobId: job.id,
+          topic: job.topic,
+          script: scriptText,
+          mediaUrl: job.mediaUrl || ''
+        });
+        job.videoPath = result.videoPath;
+        job.videoFilename = result.filename;
+        const pubBase = getPublicBaseUrl();
+        job.videoUrl = pubBase ? `${pubBase}/videos/${encodeURIComponent(result.filename)}` : '';
+
+        const mp4File = new AttachmentBuilder(result.videoPath, { name: `${job.id}_tiktok_9x16.mp4` });
+        const pubRow = new ActionRowBuilder().addComponents(
+          new ButtonBuilder()
+            .setCustomId(`publish_inbox:${job.id}:0`)
+            .setLabel('📥 Duyệt & Đẩy Bản Nháp TikTok (Gắn giỏ hàng)')
+            .setStyle(ButtonStyle.Success),
+          new ButtonBuilder()
+            .setCustomId(`publish_direct:${job.id}:0`)
+            .setLabel('🚀 Duyệt & Đăng Thẳng TikTok')
+            .setStyle(ButtonStyle.Danger),
+          new ButtonBuilder()
+            .setCustomId(`render:${job.id}:0`)
+            .setLabel('🔄 Dựng Lại')
+            .setStyle(ButtonStyle.Secondary)
+        );
+        await statusMsg.edit(`✅ **Phòng 4** đã dựng xong video **9:16 (.mp4)** (${Math.round(result.sizeBytes / 1024)} KB, ${result.durationSec}s${result.hasVoiceover ? ', có giọng đọc tiếng Việt' : ''})! Xem trước bên dưới rồi bấm duyệt đăng TikTok:`);
+        await interaction.channel.send({
+          content: `🎥 **Bản dựng xem trước [${job.id}]** — _${job.topic}_${job.videoUrl ? `\n🔗 Link tải MP4: ${job.videoUrl}` : ''}`,
+          files: [mp4File],
+          components: [pubRow]
+        });
+        logEvent({ type: 'video_render', actor: 'mgr-studio', target: 'user', card_id: job.id, status: 'done', msg: `Dựng xong ${result.filename}` });
+      } catch (err) {
+        await statusMsg.edit(`❌ Lỗi khi dựng video .mp4: \`${err.message}\``);
+      }
+      return;
+    }
+
+    if (action === 'publish_inbox' || action === 'publish_direct') {
+      const mode = action === 'publish_direct' ? 'direct' : 'inbox';
+      const pubMsg = await interaction.channel.send(`🎵 **Phòng 5 (SEO & Xuất bản)** đang tải video **[${job.id}]** lên TikTok (${mode === 'inbox' ? 'Bản nháp / Hộp thư' : 'Đăng thẳng'})...`);
+      try {
+        const caption = `${job.topic} #reviewcongnghe #tiktokshop #techreview`;
+        const res = await publishVideoToTikTok({
+          videoPath: job.videoPath,
+          videoUrl: job.videoUrl || '',
+          title: job.topic,
+          caption,
+          mode,
+          privacyLevel: process.env.TIKTOK_PRIVACY_LEVEL || 'SELF_ONLY'
+        });
+        await pubMsg.edit(`✅ ${res.message}`);
+        logEvent({ type: 'tiktok_publish', actor: 'mgr-growth', target: 'tiktok', card_id: job.id, status: 'done', msg: res.message });
+        notifyTelegram(`🎵 <b>ĐÃ ĐĂNG TIKTOK [${job.id}]</b>\n${res.message}`);
+      } catch (err) {
+        await pubMsg.edit(`❌ Chưa đẩy được lên TikTok: \`${err.message}\`\n💡 Hãy gõ \`/tiktok\` hoặc mở Web Tầng 20 → **⚙️ Kết nối AI, Discord & TikTok** để kết nối tài khoản TikTok trước nhé!`);
+      }
+      return;
     }
     return;
   }
@@ -395,32 +525,208 @@ client.on('interactionCreate', async (interaction) => {
   }
 });
 
-// Cloud 24/7 Health-Check Server (automatically enabled on Render / Railway / Koyeb / Fly.io when PORT is set)
+function readJsonBody(req, maxBytes = 1024 * 1024) {
+  return new Promise((resolve, reject) => {
+    let raw = '';
+    req.on('data', (chunk) => {
+      raw += chunk;
+      if (raw.length > maxBytes) {
+        req.destroy();
+        reject(new Error('Body quá lớn'));
+      }
+    });
+    req.on('end', () => {
+      try { resolve(raw ? JSON.parse(raw) : {}); } catch { reject(new Error('JSON không hợp lệ')); }
+    });
+    req.on('error', reject);
+  });
+}
+
+function sendJson(res, status, obj) {
+  res.writeHead(status, {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type, Authorization'
+  });
+  res.end(JSON.stringify(obj));
+}
+
+function sendHtml(res, status, html) {
+  res.writeHead(status, { 'Content-Type': 'text/html; charset=utf-8' });
+  res.end(html);
+}
+
+// Cloud 24/7 Studio API & Health-Check Server (Render / Railway / Koyeb / Fly.io)
 const PORT = Number(process.env.PORT || 0);
 let healthServer = null;
 if (PORT > 0) {
-  healthServer = http.createServer((req, res) => {
-    const urlPath = (req.url || '/').split('?')[0];
-    if (urlPath === '/' || urlPath === '/health') {
-      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
-      res.end(JSON.stringify({
-        ok: true,
-        service: 'dieu-phoi-discord-bot',
-        bot: client.user?.tag || 'connecting',
-        ready: client.isReady(),
-        guilds: client.guilds.cache.size,
-        loginError: loginError || undefined,
-        mode: GEMINI_API_KEY ? `Gemini AI (${GEMINI_MODEL})` : 'Demo Mode',
-        activeJobs: jobs.size,
-        uptimeSec: Math.round(process.uptime())
-      }));
+  healthServer = http.createServer(async (req, res) => {
+    if (req.method === 'OPTIONS') {
+      res.writeHead(204, {
+        'Access-Control-Allow-Origin': '*',
+        'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+        'Access-Control-Allow-Headers': 'Content-Type, Authorization'
+      });
+      res.end();
       return;
     }
-    res.writeHead(404, { 'Content-Type': 'text/plain' });
-    res.end('Not Found');
+
+    const fullUrl = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
+    const urlPath = fullUrl.pathname;
+
+    try {
+      // 1. Health check (UptimeRobot + Render)
+      if (urlPath === '/' || urlPath === '/health') {
+        const ttCfg = getTikTokConfig(req);
+        const ttTok = loadTikTokTokens();
+        return sendJson(res, 200, {
+          ok: true,
+          service: 'dieu-phoi-discord-bot',
+          bot: client.user?.tag || 'connecting',
+          ready: client.isReady(),
+          guilds: client.guilds.cache.size,
+          loginError: loginError || undefined,
+          mode: GEMINI_API_KEY ? `Gemini AI (${GEMINI_MODEL})` : 'Demo Mode',
+          tiktokConfigured: Boolean(ttCfg.clientKey && ttCfg.clientSecret),
+          tiktokConnected: Boolean(ttTok),
+          tiktokUser: ttTok?.user?.display_name || undefined,
+          tiktokWebhookConfigured: Boolean(ttCfg.webhookUrl),
+          telegramConfigured: Boolean(process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID),
+          hasFfmpeg: Boolean(getFfmpegPath()),
+          activeJobs: jobs.size,
+          uptimeSec: Math.round(process.uptime())
+        });
+      }
+
+      // 2. TikTok OAuth2 Status API (used by Floor-20 3D Web HQ)
+      if (urlPath === '/api/tiktok/status' && req.method === 'GET') {
+        const cfg = getTikTokConfig(req);
+        const tok = loadTikTokTokens();
+        return sendJson(res, 200, {
+          ok: true,
+          configured: Boolean(cfg.clientKey && cfg.clientSecret),
+          connected: Boolean(tok),
+          webhookConfigured: Boolean(cfg.webhookUrl),
+          user: tok?.user || null,
+          connectedAt: tok?.connected_at || null,
+          redirectUri: cfg.redirectUri,
+          authUrl: cfg.publicBaseUrl ? `${cfg.publicBaseUrl}/auth/tiktok` : '/auth/tiktok',
+          publicBaseUrl: cfg.publicBaseUrl,
+          hasFfmpeg: Boolean(getFfmpegPath())
+        });
+      }
+
+      // 3. TikTok OAuth2 Start Redirect
+      if (urlPath === '/auth/tiktok' && req.method === 'GET') {
+        const cfg = getTikTokConfig(req);
+        if (!cfg.clientKey || !cfg.clientSecret) {
+          return sendHtml(res, 400, `<!doctype html><meta charset="utf-8"><body style="font-family:system-ui;background:#0f172a;color:#f8fafc;padding:32px;max-width:640px;margin:auto"><h2>⚠️ Chưa cấu hình TikTok Developer App trên Render</h2><p>Để kết nối tài khoản TikTok chính chủ (OAuth2), bạn cần thêm 2 biến môi trường trong mục <b>Environment</b> trên Render:</p><ul><li><code>TIKTOK_CLIENT_KEY</code></li><li><code>TIKTOK_CLIENT_SECRET</code></li></ul><p>Và điền <b>Redirect URI</b> này vào TikTok Developer Portal (<code>https://developers.tiktok.com</code> → Login Kit):</p><pre style="background:#1e293b;padding:12px;border-radius:8px;overflow:auto">${cfg.redirectUri || 'https://<app-cua-ban>.onrender.com/auth/tiktok/callback'}</pre><p><a href="https://quocdv99-ops.github.io/dieu-phoi-studio/" style="color:#38bdf8">← Quay lại Văn phòng 3D Tầng 20</a></p></body>`);
+        }
+        const authUrl = createTikTokAuthUrl(req);
+        res.writeHead(302, { Location: authUrl });
+        res.end();
+        return;
+      }
+
+      // 4. TikTok OAuth2 Callback
+      if (urlPath === '/auth/tiktok/callback' && req.method === 'GET') {
+        const errParam = fullUrl.searchParams.get('error');
+        if (errParam) {
+          return sendHtml(res, 400, `<!doctype html><meta charset="utf-8"><body style="font-family:system-ui;background:#0f172a;color:#f8fafc;padding:32px;max-width:640px;margin:auto"><h2>❌ TikTok từ chối cấp quyền</h2><p>${errParam}: ${fullUrl.searchParams.get('error_description') || ''}</p><p><a href="https://quocdv99-ops.github.io/dieu-phoi-studio/" style="color:#38bdf8">← Quay lại Văn phòng 3D Tầng 20</a></p></body>`);
+        }
+        const code = fullUrl.searchParams.get('code') || '';
+        const state = fullUrl.searchParams.get('state') || '';
+        if (!code) return sendHtml(res, 400, 'Thiếu mã xác thực code từ TikTok.');
+        const record = await exchangeTikTokCode(code, state, req);
+        return sendHtml(res, 200, `<!doctype html><meta charset="utf-8"><body style="font-family:system-ui;background:#0f172a;color:#f8fafc;padding:32px;max-width:680px;margin:auto"><h2 style="color:#34d399">✅ Đã kết nối tài khoản TikTok thành công!</h2><p>Tài khoản: <b>${record.user?.display_name || 'TikTok Account'}</b></p><p>Từ bây giờ mỗi khi bạn bấm <b>Duyệt & Đăng TikTok</b> trên Web Tầng 20 hoặc Discord, Bot sẽ tự đẩy video .mp4 lên TikTok cho bạn!</p>${record.refresh_token ? `<div style="background:#1e293b;border:1px solid #334155;padding:14px;border-radius:10px;margin:18px 0"><b>💡 Mẹo giữ kết nối vĩnh viễn khi Render Free khởi động lại:</b><p style="font-size:13px;color:#cbd5e1">Copy chuỗi bên dưới và dán vào biến <code>TIKTOK_REFRESH_TOKEN</code> trong mục <b>Environment</b> trên Render (chỉ cần làm 1 lần):</p><textarea readonly onclick="this.select()" style="width:100%;height:74px;background:#020617;color:#38bdf8;border:1px solid #334155;border-radius:6px;padding:8px;font-family:monospace">${record.refresh_token}</textarea></div>` : ''}<p><a href="https://quocdv99-ops.github.io/dieu-phoi-studio/" style="display:inline-block;background:#06b6d4;color:#020617;font-weight:700;padding:10px 18px;border-radius:8px;text-decoration:none">🚀 Quay lại Văn phòng 3D Tầng 20</a></p></body>`);
+      }
+
+      // 5. Disconnect TikTok
+      if (urlPath === '/api/tiktok/disconnect' && req.method === 'POST') {
+        clearTikTokTokens();
+        return sendJson(res, 200, { ok: true, message: 'Đã ngắt kết nối TikTok khỏi máy chủ.' });
+      }
+
+      // 6. Render real 9:16 TikTok .mp4 video from Web HQ
+      if (urlPath === '/api/video/render' && req.method === 'POST') {
+        const body = await readJsonBody(req);
+        const result = await renderTikTokVideo({
+          jobId: body.jobId || 'WEB',
+          topic: body.topic || 'Review Công Nghệ 2026',
+          script: body.script || '',
+          hook: body.hook || '',
+          cta: body.cta || '',
+          mediaUrl: body.mediaUrl || ''
+        });
+        const pubBase = getPublicBaseUrl(req);
+        return sendJson(res, 200, {
+          ok: true,
+          filename: result.filename,
+          videoUrl: pubBase ? `${pubBase}/videos/${encodeURIComponent(result.filename)}` : `/videos/${encodeURIComponent(result.filename)}`,
+          sizeBytes: result.sizeBytes,
+          durationSec: result.durationSec,
+          hasVoiceover: result.hasVoiceover,
+          usedProductImage: result.usedProductImage
+        });
+      }
+
+      // 7. Stream rendered .mp4 video (for Web preview & Webhook download)
+      if (urlPath.startsWith('/videos/') && req.method === 'GET') {
+        const safeName = path.basename(decodeURIComponent(urlPath.slice('/videos/'.length)));
+        const filePath = path.join(RENDERS_DIR, safeName);
+        if (!safeName.endsWith('.mp4') || !fs.existsSync(filePath)) {
+          return sendJson(res, 404, { ok: false, error: 'Không tìm thấy file video .mp4' });
+        }
+        const stat = fs.statSync(filePath);
+        res.writeHead(200, {
+          'Content-Type': 'video/mp4',
+          'Content-Length': stat.size,
+          'Accept-Ranges': 'bytes',
+          'Access-Control-Allow-Origin': '*'
+        });
+        fs.createReadStream(filePath).pipe(res);
+        return;
+      }
+
+      // 8. Approve & Publish rendered .mp4 video to TikTok (Official API or Webhook)
+      if (urlPath === '/api/tiktok/publish' && req.method === 'POST') {
+        const body = await readJsonBody(req);
+        const safeName = body.filename ? path.basename(body.filename) : '';
+        const videoPath = safeName ? path.join(RENDERS_DIR, safeName) : '';
+        const pubBase = getPublicBaseUrl(req);
+        const videoUrl = body.videoUrl || (safeName && pubBase ? `${pubBase}/videos/${encodeURIComponent(safeName)}` : '');
+        const result = await publishVideoToTikTok({
+          videoPath,
+          videoUrl,
+          title: body.title || 'Review Công Nghệ',
+          caption: body.caption || body.title || '',
+          mode: body.mode || 'inbox',
+          privacyLevel: body.privacyLevel || process.env.TIKTOK_PRIVACY_LEVEL || 'SELF_ONLY',
+          overrideWebhookUrl: body.webhookUrl || ''
+        }, req);
+        notifyTelegram(`🎵 <b>ĐÃ ĐĂNG TIKTOK TỪ WEB TẦNG 20</b>\n${result.message}`);
+        return sendJson(res, 200, result);
+      }
+
+      // 9. Test Telegram notification
+      if (urlPath === '/api/telegram/test' && req.method === 'POST') {
+        const body = await readJsonBody(req);
+        const tg = await notifyTelegram(
+          '✅ <b>DIEU-PHOI SPACE STUDIO</b> đã kết nối thành công với Telegram của bạn!',
+          body.token || '',
+          body.chatId || ''
+        );
+        return sendJson(res, tg.ok ? 200 : 400, tg.ok ? { ok: true, message: 'Đã gửi tin thử sang Telegram!' } : { ok: false, error: 'Không gửi được Telegram — hãy kiểm tra Bot Token & Chat ID.' });
+      }
+
+      return sendJson(res, 404, { ok: false, error: 'Not Found' });
+    } catch (err) {
+      return sendJson(res, 500, { ok: false, error: err?.message || String(err) });
+    }
   });
   healthServer.listen(PORT, '0.0.0.0', () => {
-    console.log(`☁️ Cloud Health Server đang lắng nghe tại cổng ${PORT} (/health)`);
+    console.log(`☁️ Cloud Studio API & Health Server đang lắng nghe tại cổng ${PORT} (/health, /auth/tiktok, /api/video/render, /api/tiktok/publish)`);
   });
 }
 

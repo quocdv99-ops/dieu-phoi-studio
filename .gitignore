@@ -3,3 +3,6 @@ discord-bot/.env
 node_modules/
 discord-bot/node_modules/
 discord-bot/events.jsonl
+discord-bot/tiktok_tokens.json
+discord-bot/renders/
+discord-bot/bot.log
