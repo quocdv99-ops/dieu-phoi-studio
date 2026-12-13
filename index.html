@@ -416,7 +416,14 @@
     apiKey: (function () { try { return localStorage.getItem('dp_gemini_key') || ''; } catch { return ''; } })(),
     model: (function () { try { return localStorage.getItem('dp_gemini_model') || 'gemini-2.5-flash'; } catch { return 'gemini-2.5-flash'; } })(),
     discordWebhook: (function () { try { return localStorage.getItem('dp_discord_webhook') || ''; } catch { return ''; } })(),
-    renderUrl: (function () { try { return localStorage.getItem('dp_render_url') || ''; } catch { return ''; } })(),
+    renderUrl: (function () {
+      try {
+        const saved = localStorage.getItem('dp_render_url') || '';
+        if (saved) return saved;
+        if (/onrender\.com$|railway\.app$|fly\.dev$|koyeb\.app$/i.test(window.location.hostname)) return window.location.origin;
+        return '';
+      } catch { return ''; }
+    })(),
     tiktokMode: (function () { try { return localStorage.getItem('dp_tiktok_mode') || 'inbox'; } catch { return 'inbox'; } })(),
     tiktokWebhook: (function () { try { return localStorage.getItem('dp_tiktok_webhook') || ''; } catch { return ''; } })(),
     tgToken: (function () { try { return localStorage.getItem('dp_tg_token') || ''; } catch { return ''; } })(),

@@ -576,6 +576,15 @@ if (PORT > 0) {
     const urlPath = fullUrl.pathname;
 
     try {
+      // 0. Serve Floor-20 3D Web HQ directly on Render (/studio or browser GET /) — zero GitHub Pages delay!
+      const studioHtmlPath = path.join(__dirname, '..', 'index.html');
+      const wantsHtml = (req.headers.accept || '').includes('text/html');
+      if ((urlPath === '/studio' || (urlPath === '/' && wantsHtml)) && req.method === 'GET' && fs.existsSync(studioHtmlPath)) {
+        res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
+        fs.createReadStream(studioHtmlPath).pipe(res);
+        return;
+      }
+
       // 1. Health check (UptimeRobot + Render)
       if (urlPath === '/' || urlPath === '/health') {
         const ttCfg = getTikTokConfig(req);
@@ -621,7 +630,7 @@ if (PORT > 0) {
       if (urlPath === '/auth/tiktok' && req.method === 'GET') {
         const cfg = getTikTokConfig(req);
         if (!cfg.clientKey || !cfg.clientSecret) {
-          return sendHtml(res, 400, `<!doctype html><meta charset="utf-8"><body style="font-family:system-ui;background:#0f172a;color:#f8fafc;padding:32px;max-width:640px;margin:auto"><h2>⚠️ Chưa cấu hình TikTok Developer App trên Render</h2><p>Để kết nối tài khoản TikTok chính chủ (OAuth2), bạn cần thêm 2 biến môi trường trong mục <b>Environment</b> trên Render:</p><ul><li><code>TIKTOK_CLIENT_KEY</code></li><li><code>TIKTOK_CLIENT_SECRET</code></li></ul><p>Và điền <b>Redirect URI</b> này vào TikTok Developer Portal (<code>https://developers.tiktok.com</code> → Login Kit):</p><pre style="background:#1e293b;padding:12px;border-radius:8px;overflow:auto">${cfg.redirectUri || 'https://<app-cua-ban>.onrender.com/auth/tiktok/callback'}</pre><p><a href="https://quocdv99-ops.github.io/dieu-phoi-studio/" style="color:#38bdf8">← Quay lại Văn phòng 3D Tầng 20</a></p></body>`);
+          return sendHtml(res, 400, `<!doctype html><meta charset="utf-8"><body style="font-family:system-ui;background:#0f172a;color:#f8fafc;padding:32px;max-width:640px;margin:auto"><h2>⚠️ Chưa cấu hình TikTok Developer App trên Render</h2><p>Để kết nối tài khoản TikTok chính chủ (OAuth2), bạn cần thêm 2 biến môi trường trong mục <b>Environment</b> trên Render:</p><ul><li><code>TIKTOK_CLIENT_KEY</code></li><li><code>TIKTOK_CLIENT_SECRET</code></li></ul><p>Và điền <b>Redirect URI</b> này vào TikTok Developer Portal (<code>https://developers.tiktok.com</code> → Login Kit):</p><pre style="background:#1e293b;padding:12px;border-radius:8px;overflow:auto">${cfg.redirectUri || 'https://<app-cua-ban>.onrender.com/auth/tiktok/callback'}</pre><p><a href="/studio" style="color:#38bdf8">← Quay lại Văn phòng 3D Tầng 20</a></p></body>`);
         }
         const authUrl = createTikTokAuthUrl(req);
         res.writeHead(302, { Location: authUrl });
@@ -633,13 +642,13 @@ if (PORT > 0) {
       if (urlPath === '/auth/tiktok/callback' && req.method === 'GET') {
         const errParam = fullUrl.searchParams.get('error');
         if (errParam) {
-          return sendHtml(res, 400, `<!doctype html><meta charset="utf-8"><body style="font-family:system-ui;background:#0f172a;color:#f8fafc;padding:32px;max-width:640px;margin:auto"><h2>❌ TikTok từ chối cấp quyền</h2><p>${errParam}: ${fullUrl.searchParams.get('error_description') || ''}</p><p><a href="https://quocdv99-ops.github.io/dieu-phoi-studio/" style="color:#38bdf8">← Quay lại Văn phòng 3D Tầng 20</a></p></body>`);
+          return sendHtml(res, 400, `<!doctype html><meta charset="utf-8"><body style="font-family:system-ui;background:#0f172a;color:#f8fafc;padding:32px;max-width:640px;margin:auto"><h2>❌ TikTok từ chối cấp quyền</h2><p>${errParam}: ${fullUrl.searchParams.get('error_description') || ''}</p><p><a href="/studio" style="color:#38bdf8">← Quay lại Văn phòng 3D Tầng 20</a></p></body>`);
         }
         const code = fullUrl.searchParams.get('code') || '';
         const state = fullUrl.searchParams.get('state') || '';
         if (!code) return sendHtml(res, 400, 'Thiếu mã xác thực code từ TikTok.');
         const record = await exchangeTikTokCode(code, state, req);
-        return sendHtml(res, 200, `<!doctype html><meta charset="utf-8"><body style="font-family:system-ui;background:#0f172a;color:#f8fafc;padding:32px;max-width:680px;margin:auto"><h2 style="color:#34d399">✅ Đã kết nối tài khoản TikTok thành công!</h2><p>Tài khoản: <b>${record.user?.display_name || 'TikTok Account'}</b></p><p>Từ bây giờ mỗi khi bạn bấm <b>Duyệt & Đăng TikTok</b> trên Web Tầng 20 hoặc Discord, Bot sẽ tự đẩy video .mp4 lên TikTok cho bạn!</p>${record.refresh_token ? `<div style="background:#1e293b;border:1px solid #334155;padding:14px;border-radius:10px;margin:18px 0"><b>💡 Mẹo giữ kết nối vĩnh viễn khi Render Free khởi động lại:</b><p style="font-size:13px;color:#cbd5e1">Copy chuỗi bên dưới và dán vào biến <code>TIKTOK_REFRESH_TOKEN</code> trong mục <b>Environment</b> trên Render (chỉ cần làm 1 lần):</p><textarea readonly onclick="this.select()" style="width:100%;height:74px;background:#020617;color:#38bdf8;border:1px solid #334155;border-radius:6px;padding:8px;font-family:monospace">${record.refresh_token}</textarea></div>` : ''}<p><a href="https://quocdv99-ops.github.io/dieu-phoi-studio/" style="display:inline-block;background:#06b6d4;color:#020617;font-weight:700;padding:10px 18px;border-radius:8px;text-decoration:none">🚀 Quay lại Văn phòng 3D Tầng 20</a></p></body>`);
+        return sendHtml(res, 200, `<!doctype html><meta charset="utf-8"><body style="font-family:system-ui;background:#0f172a;color:#f8fafc;padding:32px;max-width:680px;margin:auto"><h2 style="color:#34d399">✅ Đã kết nối tài khoản TikTok thành công!</h2><p>Tài khoản: <b>${record.user?.display_name || 'TikTok Account'}</b></p><p>Từ bây giờ mỗi khi bạn bấm <b>Duyệt & Đăng TikTok</b> trên Web Tầng 20 hoặc Discord, Bot sẽ tự đẩy video .mp4 lên TikTok cho bạn!</p>${record.refresh_token ? `<div style="background:#1e293b;border:1px solid #334155;padding:14px;border-radius:10px;margin:18px 0"><b>💡 Mẹo giữ kết nối vĩnh viễn khi Render Free khởi động lại:</b><p style="font-size:13px;color:#cbd5e1">Copy chuỗi bên dưới và dán vào biến <code>TIKTOK_REFRESH_TOKEN</code> trong mục <b>Environment</b> trên Render (chỉ cần làm 1 lần):</p><textarea readonly onclick="this.select()" style="width:100%;height:74px;background:#020617;color:#38bdf8;border:1px solid #334155;border-radius:6px;padding:8px;font-family:monospace">${record.refresh_token}</textarea></div>` : ''}<p><a href="/studio" style="display:inline-block;background:#06b6d4;color:#020617;font-weight:700;padding:10px 18px;border-radius:8px;text-decoration:none">🚀 Quay lại Văn phòng 3D Tầng 20</a></p></body>`);
       }
 
       // 5. Disconnect TikTok
