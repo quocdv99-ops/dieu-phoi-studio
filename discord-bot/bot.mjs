@@ -21,7 +21,8 @@ import {
   ModalBuilder,
   TextInputBuilder,
   TextInputStyle,
-  AttachmentBuilder
+  AttachmentBuilder,
+  Events
 } from 'discord.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -120,6 +121,9 @@ async function runDeptAI(dept, topic, prevContext, feedback = '') {
   });
   if (!res.ok) {
     const errText = await res.text().catch(() => '');
+    if (res.status === 400 && /API_KEY_INVALID|API key not valid/i.test(errText)) {
+      throw new Error('GEMINI_API_KEY không hợp lệ! Hãy lấy mã bắt đầu bằng "AIza..." tại https://aistudio.google.com/apikey (không phải tên Project gen-lang-client-...) rồi cập nhật file .env.');
+    }
     throw new Error(`Gemini HTTP ${res.status}: ${errText.slice(0, 180)}`);
   }
   const data = await res.json();
@@ -210,8 +214,11 @@ const slashCommands = [
     .setDescription('Hiển thị sơ đồ 5 Phòng ban — 19 Agent AI tại Trụ sở Tầng 20')
 ].map((c) => c.toJSON());
 
-client.once('ready', async () => {
+client.once(Events.ClientReady, async () => {
   console.log(`✅ DIEU-PHOI Discord Bot đã online: ${client.user.tag} (${GEMINI_API_KEY ? 'Gemini AI: ' + GEMINI_MODEL : 'Demo Mode'})`);
+  if (GEMINI_API_KEY && !GEMINI_API_KEY.startsWith('AIza')) {
+    console.warn('⚠️ CẢNH BÁO: GEMINI_API_KEY của bạn không bắt đầu bằng "AIza..." — có thể bạn dán nhầm Project ID (gen-lang-client-...). Nếu /giaoviec báo lỗi, hãy lấy mã "AIza..." tại https://aistudio.google.com/apikey');
+  }
   const rest = new REST({ version: '10' }).setToken(DISCORD_BOT_TOKEN);
   try {
     await rest.put(Routes.applicationCommands(client.user.id), { body: slashCommands });

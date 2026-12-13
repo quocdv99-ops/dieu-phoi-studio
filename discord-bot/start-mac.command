@@ -52,12 +52,47 @@ fi
 if [ ! -f ".env" ] || ! grep -q "DISCORD_BOT_TOKEN=." ".env"; then
   echo ""
   echo "🔐 THIET LAP LAN DAU (Thong tin chi luu rieng tren MacBook cua ban)"
-  echo "   - Lay DISCORD_BOT_TOKEN tai: https://discord.com/developers/applications -> Bot -> Reset Token"
-  echo "   - Lay GEMINI_API_KEY mien phi tai: https://aistudio.google.com/apikey"
+  echo "   • Khi dan ma bao mat, ky tu se TU DONG AN (khong hien ra man hinh) de tranh lo khi chup anh/copy!"
+  echo "   • Ban chi can Cmd+V roi nhan Enter binh thuong."
   echo ""
-  read -r -p "👉 Dan DISCORD_BOT_TOKEN cua ban roi nhan Enter: " INPUT_DISCORD_TOKEN
-  read -r -p "👉 Dan GEMINI_API_KEY cua ban (bo trong de chay Demo): " INPUT_GEMINI_KEY
-  read -r -p "👉 Dan ID kenh #hoan-thanh (tuy chon, nhan Enter de bo qua): " INPUT_DONE_CH
+
+  while true; do
+    read -r -s -p "👉 Dan DISCORD_BOT_TOKEN (Lay tai Discord Developer Portal -> Bot -> Reset Token): " RAW_DISCORD_TOKEN
+    echo ""
+    INPUT_DISCORD_TOKEN="$(printf '%s' "$RAW_DISCORD_TOKEN" | tr -d '[:space:]')"
+    if [ "${#INPUT_DISCORD_TOKEN}" -ge 50 ] && [[ "$INPUT_DISCORD_TOKEN" == *.*.* ]]; then
+      echo "   ✅ Da nhan DISCORD_BOT_TOKEN (da an de bao mat)."
+      break
+    fi
+    echo "   ⚠️ Token chua dung dinh dang Discord Bot Token (phai dai >=50 ky tu, co 2 dau cham '.'). Hay copy lai tu Bot -> Reset Token!"
+  done
+
+  echo ""
+  while true; do
+    read -r -s -p "👉 Dan GEMINI_API_KEY bat dau bang 'AIza...' (hoac nhan Enter de chay Demo): " RAW_GEMINI_KEY
+    echo ""
+    INPUT_GEMINI_KEY="$(printf '%s' "$RAW_GEMINI_KEY" | tr -d '[:space:]')"
+    if [ -z "$INPUT_GEMINI_KEY" ]; then
+      echo "   ℹ️ Bo trong -> Bot se chay o che do Demo."
+      break
+    elif [[ "$INPUT_GEMINI_KEY" == AIza* ]]; then
+      echo "   ✅ Da nhan GEMINI_API_KEY hop le (bat dau bang AIza..., da an de bao mat)."
+      break
+    else
+      echo "   ⚠️ Ma ban vua dan KHONG phai Gemini API Key (API Key that luon bat dau bang 'AIza...')."
+      echo "   💡 Neu ban thay 'gen-lang-client-...' thi do chi la ten Project! Hay bam vao dong Key o cot ben trai tai https://aistudio.google.com/apikey roi bam nut Copy (hinh 2 to giay) de lay chuoi 'AIza...'."
+    fi
+  done
+
+  echo ""
+  while true; do
+    read -r -p "👉 Dan ID kenh #hoan-thanh (chi gom so, tuy chon — nhan Enter de bo qua): " RAW_DONE_CH
+    INPUT_DONE_CH="$(printf '%s' "$RAW_DONE_CH" | tr -d '[:space:]')"
+    if [ -z "$INPUT_DONE_CH" ] || [[ "$INPUT_DONE_CH" =~ ^[0-9]+$ ]]; then
+      break
+    fi
+    echo "   ⚠️ ID kenh Discord chi gom chu so (vi du: 1234567890123456789). Neu chua can, hay nhan Enter de bo qua!"
+  done
 
   cat > .env <<EOF
 DISCORD_BOT_TOKEN=${INPUT_DISCORD_TOKEN}
