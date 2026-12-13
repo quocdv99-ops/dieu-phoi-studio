@@ -3,16 +3,16 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>DIEU-PHOI TECH TOWER • Tầng 20 — 5 Phòng Ban (19 Agent AI)</title>
-<meta name="description" content="Trụ sở Cao ốc Công nghệ Tầng 20 với 5 Phòng ban (19 Agent AI), cơ chế Trưởng phòng duyệt nội bộ trước khi nộp CEO dieu-phoi, tích hợp Gemini AI & Kanban đồng bộ." />
+<title>DIEU-PHOI SPACE TECH TOWER • Tầng 20 — 5 Phòng Ban (19 Agent AI)</title>
+<meta name="description" content="Trụ sở Cao ốc Công nghệ Phi hành gia Tầng 20 với 5 Phòng ban (19 Agent AI), cơ chế Trưởng phòng duyệt nội bộ trước khi nộp CEO dieu-phoi, bảng phân chia công việc chi tiết & Gemini AI." />
 <style>
   :root {
-    --bg: #e8f0f9; --card: #ffffff; --sub: #f2f6fc; --border: #cbd8ea;
+    --bg: #e6effa; --card: #ffffff; --sub: #f2f7fd; --border: #c9d8ec;
     --fg: #0f172a; --muted: #475569; --primary: #0284c7; --accent: #2563eb;
     --success: #16a34a; --warning: #d97706; --danger: #dc2626;
   }
   [data-theme="night"] {
-    --bg: #050a14; --card: #0c1425; --sub: #132038; --border: #203659;
+    --bg: #040813; --card: #0b1326; --sub: #121f3a; --border: #1e355c;
     --fg: #f8fafc; --muted: #94a3b8; --primary: #38bdf8; --accent: #60a5fa;
     --success: #22c55e; --warning: #f59e0b; --danger: #ef4444;
   }
@@ -41,10 +41,10 @@
   .view { display: none; }
   .view.active { display: block; }
 
-  /* Floor 20 3D Tower Stage */
+  /* Floor 20 Space-Tech Stage */
   .stage-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 10px; }
-  .stage-wrap { position: relative; width: 100%; height: 575px; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); }
-  @media (max-width: 720px) { .stage-wrap { height: 430px; } }
+  .stage-wrap { position: relative; width: 100%; height: 590px; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); }
+  @media (max-width: 720px) { .stage-wrap { height: 440px; } }
   canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
   canvas:active { cursor: grabbing; }
   .hud-tl { position: absolute; top: 12px; left: 12px; display: flex; flex-wrap: wrap; gap: 6px; max-width: 65%; pointer-events: none; }
@@ -52,11 +52,11 @@
   .hud-bot { position: absolute; bottom: 10px; left: 12px; right: 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; pointer-events: none; }
   .hud-bot > * { pointer-events: auto; }
 
-  /* Department Control Popup (shows Manager + 2-3 Staff + Approve Gate button!) */
-  .dept-popup { position: absolute; width: 304px; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; box-shadow: 0 20px 48px rgba(2,6,23,.28); z-index: 15; display: none; }
+  /* Department Control Popup */
+  .dept-popup { position: absolute; width: 310px; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; box-shadow: 0 20px 48px rgba(2,6,23,.28); z-index: 15; display: none; }
   .dept-popup.open { display: block; }
   .pop-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; flex-wrap: nowrap; }
-  .staff-list { display: flex; flex-direction: column; gap: 6px; margin: 9px 0; max-height: 210px; overflow-y: auto; }
+  .staff-list { display: flex; flex-direction: column; gap: 6px; margin: 9px 0; max-height: 220px; overflow-y: auto; }
   .staff-item { background: var(--sub); border: 1px solid var(--border); border-radius: 9px; padding: 7px 9px; font-size: 12px; }
   .staff-mgr { border-color: rgba(245,158,11,.55); background: rgba(245,158,11,.08); }
 
@@ -67,7 +67,7 @@
   .modal-body { padding: 14px 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
   .deliv-pre { background: var(--sub); border: 1px solid var(--border); border-radius: 10px; padding: 12px; font-size: 13px; white-space: pre-wrap; line-height: 1.55; max-height: 380px; overflow-y: auto; }
 
-  /* Kanban, Org & Logs */
+  /* Kanban, Work Table, Org Cards & Logs */
   .kanban { display: grid; grid-template-columns: repeat(5, minmax(220px, 1fr)); gap: 10px; overflow-x: auto; padding-bottom: 6px; }
   .k-col { background: var(--sub); border: 1px solid var(--border); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 8px; min-height: 380px; }
   .k-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
@@ -78,8 +78,11 @@
   .pop-stat { background: var(--sub); border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px; }
   .pop-stat .val { font-size: 22px; font-weight: 800; font-family: ui-monospace, monospace; }
   input, select { background: var(--sub); color: var(--fg); border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px; font-size: 13px; font-family: inherit; }
-  .log-table { width: 100%; border-collapse: collapse; font-size: 12px; }
-  .log-table th, .log-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+  .log-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .log-table th, .log-table td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .log-table thead th { background: var(--sub); font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .row-mgr { background: rgba(245,158,11,.06); }
+  .row-ceo { background: rgba(37,99,235,.07); }
 </style>
 </head>
 <body data-theme="day">
@@ -89,13 +92,13 @@
     <div class="row">
       <div>
         <div class="row" style="justify-content:flex-start; gap:8px;">
-          <span class="pill p-run">🏙️ TECH TOWER • TẦNG 20</span>
-          <strong style="font-size:16px;">DIEU-PHOI TECH STUDIO • 5 Phòng Ban (19 Agent AI)</strong>
+          <span class="pill p-run">👨‍🚀 SPACE TECH TOWER • TẦNG 20</span>
+          <strong style="font-size:16px;">DIEU-PHOI SPACE STUDIO • 5 Phòng Ban (19 Agent AI)</strong>
           <span class="pill p-gold">⭐ Duyệt 2 Tầng: NV → Trưởng Phòng → CEO</span>
           <span id="aiModeBadge" class="pill p-warn">⚡ Demo Mode (Bấm 🔑 nối Gemini AI)</span>
         </div>
         <div class="muted" style="margin-top:3px;">
-          Trụ sở kính công nghệ cao trên <strong>Tầng 20</strong>: Chuyên viên nộp bài cho <strong>Trưởng phòng ký duyệt nội bộ</strong> trước khi Trưởng phòng chạy lên bàn <strong>CEO dieu-phoi</strong> ở lõi Hologram.
+          Văn phòng Công nghệ Phi hành gia trên <strong>Tầng 20</strong>: Lõi Hành tinh Hologram, 2 tủ trưng bày bộ đồ Phi hành gia, mô hình tên lửa, xung quanh là cao ốc 3D chi tiết, cây cối &amp; ô tô 3D chạy ngoài đường.
         </div>
       </div>
       <div class="row" style="gap:6px;">
@@ -107,15 +110,15 @@
     </div>
 
     <nav class="tabs">
-      <button class="tab active" data-tab="office">🏙️ Văn phòng Tầng 20 (19 Agent)</button>
-      <button class="tab" data-tab="overview">📊 Tổng quan &amp; Thảo luận CEO</button>
+      <button class="tab active" data-tab="office">👨‍🚀 Văn phòng Phi Hành Gia Tầng 20</button>
+      <button class="tab" data-tab="strategy">📋 Bảng Phân Chia Công Việc (19 NV)</button>
       <button class="tab" data-tab="kanban">🗂️ Bảng Kanban &amp; Duyệt 2 Tầng</button>
-      <button class="tab" data-tab="strategy">🏢 Sơ đồ 5 Phòng Ban (19 Nhân sự)</button>
+      <button class="tab" data-tab="overview">📊 Tổng quan &amp; Thảo luận CEO</button>
       <button class="tab" data-tab="events">⚡ Luồng events.jsonl</button>
     </nav>
   </header>
 
-  <!-- TAB 1: VĂN PHÒNG CAO ỐC TẦNG 20 (19 AGENT 3D) -->
+  <!-- TAB 1: VĂN PHÒNG PHI HÀNH GIA TẦNG 20 (19 AGENT 3D) -->
   <section id="view-office" class="view active">
     <div class="stage-card">
       <div class="stage-wrap">
@@ -126,7 +129,7 @@
             Độ cao: <strong class="mono" style="color:var(--primary)">TẦNG 20 (+82m)</strong>
           </span>
           <span id="hudMgrApprove" class="pill p-done" style="backdrop-filter:blur(6px);">⭐ Trưởng phòng duyệt: 5/5</span>
-          <span id="hudActiveCount" class="pill p-run" style="backdrop-filter:blur(6px);">Nhân sự trực tuyến: 19/19</span>
+          <span class="pill p-run" style="backdrop-filter:blur(6px);">👨‍🚀 Space HQ • 19/19 Agent</span>
         </div>
 
         <div class="hud-tr">
@@ -136,7 +139,6 @@
           <button id="btnResetCam" class="btn">Góc Tầng 20</button>
         </div>
 
-        <!-- DEPARTMENT CONTROL POPUP -->
         <div id="deptPopup" class="dept-popup">
           <div class="pop-head">
             <div>
@@ -148,7 +150,7 @@
           <div id="popStaff" class="staff-list"></div>
           <div class="row" style="gap:6px;">
             <button id="popApprove" class="btn btn-success" style="flex:1;">✅ TP Ký duyệt → Nộp CEO</button>
-            <button id="popKanban" class="btn btn-primary">Kanban ›</button>
+            <button id="popWorkTable" class="btn btn-primary">Bảng việc ›</button>
           </div>
         </div>
 
@@ -159,42 +161,50 @@
     </div>
   </section>
 
-  <!-- TAB 2: TỔNG QUAN & THẢO LUẬN CEO -->
-  <section id="view-overview" class="view">
-    <div class="grid2">
-      <div class="card">
-        <div class="row">
-          <div>
-            <strong style="font-size:15px;">Phòng họp Điều hành cùng CEO dieu-phoi &amp; 5 Trưởng phòng</strong>
-            <div class="muted">Chỉ đạo từ chủ kênh sẽ được CEO phân bổ xuống đúng Trưởng phòng ký duyệt trước khi thực thi.</div>
-          </div>
-          <span class="pill p-done">Tự động lưu</span>
+  <!-- TAB 2: BẢNG PHÂN CHIA CÔNG VIỆC CHI TIẾT (19 NHÂN SỰ — 5 PHÒNG BAN) -->
+  <section id="view-strategy" class="view">
+    <div class="card">
+      <div class="row" style="margin-bottom:12px;">
+        <div>
+          <strong style="font-size:16px;">📋 Bảng Phân Chia Công Việc Cụ Thể — 5 Phòng Ban (19 Agent AI)</strong>
+          <div class="muted" style="margin-top:2px;">Quy trình bắt buộc: <strong>Chuyên viên thực thi</strong> → nộp <strong>⭐ Trưởng phòng kiểm tra &amp; ký duyệt nội bộ</strong> → Trưởng phòng mới gửi lên <strong>👑 CEO dieu-phoi</strong> chốt cuối.</div>
         </div>
-        <div id="chatList" style="display:flex;flex-direction:column;gap:8px;margin:12px 0;max-height:360px;overflow-y:auto;"></div>
-        <div class="row" style="gap:8px;">
-          <input id="chatInput" type="text" placeholder="Nhập chỉ đạo cho CEO dieu-phoi & 5 Trưởng phòng..." style="flex:1;" />
-          <button id="btnSendChat" class="btn btn-primary">Gửi chỉ đạo</button>
+        <div class="row" style="gap:6px;">
+          <select id="workFilterDept">
+            <option value="all">Tất cả 5 Phòng ban + CEO (19 người)</option>
+            <option value="dept-exec">👑 Ban Điều Hành CEO (1)</option>
+            <option value="dept-trend">🔭 Phòng Săn Trend &amp; Giá (3)</option>
+            <option value="dept-content">✍️ Phòng Nội Dung &amp; Affiliate (4)</option>
+            <option value="dept-studio">🎬 Phòng Studio AI &amp; CapCut (4)</option>
+            <option value="dept-policy">🛡️ Phòng Chính Sách &amp; Bản Quyền (3)</option>
+            <option value="dept-growth">🚀 Phòng Tăng Trưởng &amp; SEO (4)</option>
+          </select>
+          <button id="btnToggleOrgView" class="btn">🗂️ Xem dạng Thẻ Phòng</button>
+          <button id="btnExportCsv" class="btn btn-primary">📥 Tải Bảng Excel (.CSV)</button>
+          <button id="btnResetDemo" class="btn">↻ Khôi phục mẫu</button>
         </div>
       </div>
 
-      <div style="display:flex;flex-direction:column;gap:12px;">
-        <div class="card">
-          <strong style="font-size:15px;">Chỉ số Trụ sở Tầng 20 (5 Phòng — 19 Agent)</strong>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;">
-            <div class="pop-stat"><div class="muted">Điểm sức khỏe</div><div id="ovHealth" class="val" style="color:var(--success)">94</div></div>
-            <div class="pop-stat"><div class="muted">Trưởng phòng duyệt</div><div id="ovMgrPass" class="val" style="color:var(--primary)">5/5</div></div>
-            <div class="pop-stat"><div class="muted">Tổng thẻ video</div><div id="ovCards" class="val">5</div></div>
-            <div class="pop-stat"><div class="muted">Log events.jsonl</div><div id="ovEvents" class="val" style="color:var(--warning)">6</div></div>
-          </div>
-        </div>
-        <div class="card">
-          <strong style="font-size:14px;">Giao chiến dịch video mới (Chạy đủ 5 Phòng + Trưởng phòng ký duyệt!)</strong>
-          <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px;">
-            <input id="ovTitle" type="text" value="Review Edifier Lolli Spark (1,5tr) vs JBL Tune Buds 2 mùa sale 12.12" />
-            <button id="btnOvDispatch" class="btn btn-primary">▶ Phát lệnh xuống 5 Trưởng phòng &amp; xem Tầng 20</button>
-          </div>
-        </div>
+      <!-- Detailed Work Allocation Table (Default!) -->
+      <div id="workTableWrap" style="overflow-x:auto;">
+        <table class="log-table">
+          <thead>
+            <tr>
+              <th>Phòng ban</th>
+              <th>Chức danh &amp; Mã Agent</th>
+              <th>Cấp bậc / Quyền hạn</th>
+              <th>Nhiệm vụ cụ thể từng bước</th>
+              <th>Đầu ra bàn giao (Deliverable)</th>
+              <th>Báo cáo / Người duyệt</th>
+              <th>Trạng thái</th>
+            </tr>
+          </thead>
+          <tbody id="workTbody"></tbody>
+        </table>
       </div>
+
+      <!-- Card Org View (Optional Toggle) -->
+      <div id="orgGrid" class="org-grid" style="display:none;"></div>
     </div>
   </section>
 
@@ -203,8 +213,8 @@
     <div class="card">
       <div class="row" style="margin-bottom:12px;">
         <div>
-          <strong style="font-size:15px;">Bảng Kanban 5 Khâu — Có dấu xác nhận của từng Trưởng phòng &amp; Hộp xem kết quả AI</strong>
-          <div class="muted">Bấm <strong>📄 Xem kết quả (5 Phòng)</strong> trên bất kỳ thẻ nào để đọc trọn bộ báo cáo + nhận xét duyệt của từng Trưởng phòng!</div>
+          <strong style="font-size:15px;">Bảng Kanban 5 Khâu — Có chữ ký xác nhận của từng Trưởng phòng &amp; Hộp xem kết quả AI</strong>
+          <div class="muted">Bấm <strong>📄 Xem kết quả (5 Phòng)</strong> trên từng thẻ để đọc trọn bộ hồ sơ + nhận xét duyệt của từng Trưởng phòng!</div>
         </div>
         <div class="row" style="gap:6px;">
           <span id="kanbanFilterBadge" class="pill" style="display:none;"></span>
@@ -217,17 +227,42 @@
     </div>
   </section>
 
-  <!-- TAB 4: SƠ ĐỒ 5 PHÒNG BAN (19 NHÂN SỰ) -->
-  <section id="view-strategy" class="view">
-    <div class="card">
-      <div class="row">
-        <div>
-          <strong style="font-size:15px;">Sơ Đồ Tổ Chức Tầng 20: 1 CEO <span class="mono">dieu-phoi</span> + 5 Trưởng Phòng + 13 Chuyên Viên</strong>
-          <div class="muted">Cơ chế bắt buộc: Chuyên viên báo cáo → Trưởng phòng kiểm tra &amp; bấm <strong>Ký duyệt phòng</strong> → mới được chuyển lên CEO dieu-phoi!</div>
+  <!-- TAB 4: TỔNG QUAN & THẢO LUẬN CEO -->
+  <section id="view-overview" class="view">
+    <div class="grid2">
+      <div class="card">
+        <div class="row">
+          <div>
+            <strong style="font-size:15px;">Phòng họp Điều hành cùng CEO dieu-phoi &amp; 5 Trưởng phòng</strong>
+            <div class="muted">Chỉ đạo từ chủ kênh sẽ được CEO phân bổ xuống đúng Trưởng phòng duyệt nội bộ trước khi thực thi.</div>
+          </div>
+          <span class="pill p-done">Tự động lưu</span>
         </div>
-        <button id="btnResetDemo" class="btn">↻ Khôi phục dữ liệu mẫu</button>
+        <div id="chatList" style="display:flex;flex-direction:column;gap:8px;margin:12px 0;max-height:360px;overflow-y:auto;"></div>
+        <div class="row" style="gap:8px;">
+          <input id="chatInput" type="text" placeholder="Nhập chỉ đạo cho CEO dieu-phoi & 5 Trưởng phòng..." style="flex:1;" />
+          <button id="btnSendChat" class="btn btn-primary">Gửi chỉ đạo</button>
+        </div>
       </div>
-      <div id="orgGrid" class="org-grid"></div>
+
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div class="card">
+          <strong style="font-size:15px;">Chỉ số Trụ sở Phi Hành Gia Tầng 20</strong>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;">
+            <div class="pop-stat"><div class="muted">Điểm sức khỏe</div><div id="ovHealth" class="val" style="color:var(--success)">94</div></div>
+            <div class="pop-stat"><div class="muted">Trưởng phòng duyệt</div><div id="ovMgrPass" class="val" style="color:var(--primary)">5/5</div></div>
+            <div class="pop-stat"><div class="muted">Tổng thẻ video</div><div id="ovCards" class="val">5</div></div>
+            <div class="pop-stat"><div class="muted">Log events.jsonl</div><div id="ovEvents" class="val" style="color:var(--warning)">6</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <strong style="font-size:14px;">Giao chiến dịch video mới (5 Phòng làm + 5 Trưởng phòng ký duyệt!)</strong>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px;">
+            <input id="ovTitle" type="text" value="Review Edifier Lolli Spark (1,5tr) vs JBL Tune Buds 2 mùa sale 12.12" />
+            <button id="btnOvDispatch" class="btn btn-primary">▶ Phát lệnh xuống 5 Trưởng phòng &amp; xem Tầng 20</button>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -277,7 +312,7 @@
   </div>
 </div>
 
-<!-- MODAL 2: XEM KẾT QUẢ 5 PHÒNG BAN & CHỮ KÝ TRƯỞNG PHÒNG -->
+<!-- MODAL 2: XEM KẾT QUẢ 5 PHÒNG BAN -->
 <div id="delivModal" class="modal-bg">
   <div class="modal">
     <div class="row" style="padding:14px 16px;border-bottom:1px solid var(--border);">
@@ -298,7 +333,7 @@
 </div>
 
 <script>
-  const STORAGE_KEY = 'dieu_phoi_tower_f20_v19';
+  const STORAGE_KEY = 'dieu_phoi_space_f20_v20';
   const canvas = document.getElementById('office3d');
   const ctx = canvas.getContext('2d');
   function nowHM() { return new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }); }
@@ -308,54 +343,161 @@
     model: (function () { try { return localStorage.getItem('dp_gemini_model') || 'gemini-2.5-flash'; } catch { return 'gemini-2.5-flash'; } })()
   };
 
-  // 5 Departments + CEO Executive Core = 19 Agents!
   const DEPTS = [
-    { id: 'dept-exec',    name: '👑 Ban Điều Hành CEO',       short: '👑 CEO dieu-phoi', stage: 'done',     accent: '#2563eb', managerId: 'dieu-phoi', pod: [-1.55, 1.55, -4.15, -2.35] },
-    { id: 'dept-trend',   name: '🔭 Phòng Săn Trend & Giá',   short: '🔭 R&D (3)',       stage: 'trend',    accent: '#0891b2', managerId: 'mgr-trend', pod: [-6.10, -2.25, -4.15, -1.65] },
-    { id: 'dept-content', name: '✍️ Phòng Nội Dung & Affiliate', short: '✍️ Nội dung (4)', stage: 'script', accent: '#9333ea', managerId: 'mgr-content', pod: [2.25, 6.10, -4.15, -1.55] },
-    { id: 'dept-studio',  name: '🎬 Phòng Studio AI & CapCut', short: '🎬 Studio (4)',   stage: 'director', accent: '#ea580c', managerId: 'mgr-studio', pod: [-6.10, -2.45, -0.45, 4.15] },
-    { id: 'dept-policy',  name: '🛡️ Phòng Chính Sách & Bản Quyền', short: '🛡️ Chính sách (3)', stage: 'qg', accent: '#dc2626', managerId: 'mgr-policy', pod: [2.45, 6.10, -0.45, 4.15] },
-    { id: 'dept-growth',  name: '🚀 Phòng Tăng Trưởng & SEO', short: '🚀 Growth (4)',    stage: 'done',     accent: '#059669', managerId: 'mgr-growth', pod: [-2.25, 2.25, 1.55, 4.35] }
+    { id: 'dept-exec',    name: '👑 Ban Điều Hành CEO',            short: '👑 CEO dieu-phoi', stage: 'done',     accent: '#2563eb', managerId: 'dieu-phoi', pod: [-1.55, 1.55, -4.15, -2.35] },
+    { id: 'dept-trend',   name: '🔭 Phòng Săn Trend & Giá',        short: '🔭 R&D (3)',       stage: 'trend',    accent: '#0891b2', managerId: 'mgr-trend', pod: [-6.10, -2.25, -4.15, -1.65] },
+    { id: 'dept-content', name: '✍️ Phòng Nội Dung & Affiliate',   short: '✍️ Nội dung (4)',  stage: 'script',   accent: '#9333ea', managerId: 'mgr-content', pod: [2.25, 6.10, -4.15, -1.55] },
+    { id: 'dept-studio',  name: '🎬 Phòng Studio AI & CapCut',     short: '🎬 Studio (4)',    stage: 'director', accent: '#ea580c', managerId: 'mgr-studio', pod: [-6.10, -2.45, -0.45, 4.15] },
+    { id: 'dept-policy',  name: '🛡️ Phòng Chính Sách & Bản Quyền', short: '🛡️ Chính sách (3)',stage: 'qg',       accent: '#dc2626', managerId: 'mgr-policy', pod: [2.45, 6.10, -0.45, 4.15] },
+    { id: 'dept-growth',  name: '🚀 Phòng Tăng Trưởng & SEO',      short: '🚀 Growth (4)',    stage: 'done',     accent: '#059669', managerId: 'mgr-growth', pod: [-2.25, 2.25, 1.55, 4.35] }
   ];
   const DEPT_MAP = Object.fromEntries(DEPTS.map((d) => [d.id, d]));
 
-  // All 19 3D Agents positioned cleanly across Floor 20 around Central Hologram Core (0, 0.05)
+  // Full 19 Agents with detailed duties, deliverables & reporting chain for the Work Allocation Table!
   const ROSTER = [
-    // CEO Executive Suite (1)
-    { id: 'dieu-phoi', dept: 'dept-exec', isCeo: true, isMgr: true, short: '👑 CEO dieu-phoi', name: 'Giám Đốc Điều Phối dieu-phoi', role: 'Chỉ nhận hồ sơ đã có chữ ký 5 Trưởng phòng & chốt Quality Gate cuối', x: 0.0, z: -3.25, sx: 0.0, sz: -2.75, accent: '#2563eb', suit: '#1e3a8a', shirt: '#eff6ff', tie: '#ef4444', pants: '#0f172a', skin: '#ffdbac', hair: '#18181b', style: 'ceo', elevated: true },
-
-    // Dept 1: Săn Trend & Giá (3: 1 Manager + 2 Specialists)
-    { id: 'mgr-trend',    dept: 'dept-trend', isMgr: true,  short: '⭐ TP R&D',     name: 'Trưởng phòng R&D (mgr-trend)',        role: 'Duyệt góc viral & xác minh giá bán VN trước khi nộp CEO', x: -3.95, z: -2.25, sx: -3.95, sz: -1.82, accent: '#0891b2', suit: '#0e7490', shirt: '#ecfeff', tie: '#f59e0b', pants: '#0f172a', skin: '#f8d5b0', hair: '#18181b', style: 'glasses' },
-    { id: 'trend',        dept: 'dept-trend', isMgr: false, short: 'Săn Trend',     name: 'NV Săn Trend Công Nghệ',              role: 'Săn sản phẩm công nghệ mới ra mắt & góc review viral',     x: -5.30, z: -3.40, sx: -5.30, sz: -2.95, accent: '#06b6d4', suit: '#155e75', shirt: '#ecfeff', tie: null,      pants: '#1e293b', skin: '#ffdbac', hair: '#451a03', style: 'headset' },
-    { id: 'price-hunter', dept: 'dept-trend', isMgr: false, short: 'Săn Giá',       name: 'NV Săn Giá & So Kèo Đối Thủ',         role: 'So giá TikTok Shop/đại lý VN tìm kèo chênh giá cực hời',  x: -3.00, z: -3.40, sx: -3.00, sz: -2.95, accent: '#22d3ee', suit: '#164e63', shirt: '#ecfeff', tie: null,      pants: '#1e293b', skin: '#f1c27d', hair: '#27272a', style: 'cap' },
-
-    // Dept 2: Nội Dung & Affiliate (4: 1 Manager + 3 Specialists)
-    { id: 'mgr-content', dept: 'dept-content', isMgr: true,  short: '⭐ TP Biên Tập', name: 'Trưởng phòng Biên Tập (mgr-content)', role: 'Duyệt nhịp 3s đầu, kịch bản tự nhiên & độ mượt CTA giỏ hàng', x: 3.95, z: -2.15, sx: 3.95, sz: -1.72, accent: '#9333ea', suit: '#6b21a8', shirt: '#faf5ff', tie: '#f59e0b', pants: '#0f172a', skin: '#ffe0bd', hair: '#3b1c32', style: 'glasses' },
-    { id: 'script',      dept: 'dept-content', isMgr: false, short: 'Biên Kịch',      name: 'NV Biên Kịch Nhịp Nhanh',             role: 'Viết lời thoại 45–60s thực tế, không văn mẫu',              x: 2.95, z: -3.40, sx: 2.95, sz: -2.95, accent: '#a855f7', suit: '#7e22ce', shirt: '#faf5ff', tie: null,      pants: '#1e293b', skin: '#ffdbac', hair: '#3b1c32', style: 'bob' },
-    { id: 'hook-lab',    dept: 'dept-content', isMgr: false, short: 'Hook 3s',        name: 'Chuyên gia Hook 3s & Kéo Comment',    role: 'Test 5 biến thể mở đầu A/B/C & câu hỏi tranh luận văn minh', x: 4.35, z: -3.40, sx: 4.35, sz: -2.95, accent: '#c084fc', suit: '#581c87', shirt: '#faf5ff', tie: null,      pants: '#1e293b', skin: '#f8d5b0', hair: '#18181b', style: 'headset' },
-    { id: 'affiliate',   dept: 'dept-content', isMgr: false, short: 'Affiliate',      name: 'NV Affiliate & Giỏ Hàng TikTok Shop', role: 'Thiết kế CTA giỏ hàng tự nhiên không bóp view & comment ghim', x: 5.45, z: -2.75, sx: 5.45, sz: -2.30, accent: '#ec4899', suit: '#be185d', shirt: '#fdf2f8', tie: null,      pants: '#1e293b', skin: '#fde2c4', hair: '#500724', style: 'bob' },
-
-    // Dept 3: Studio AI & CapCut (4: 1 Manager + 3 Specialists)
-    { id: 'mgr-studio', dept: 'dept-studio', isMgr: true,  short: '⭐ GĐ Studio',   name: 'Giám Đốc Sản Xuất (mgr-studio)',      role: 'Duyệt khớp Timecode 100% giữa Visual AI, CapCut & Âm thanh', x: -3.55, z: 1.55, sx: -3.55, sz: 1.98, accent: '#ea580c', suit: '#9a3412', shirt: '#fff7ed', tie: '#f59e0b', pants: '#0f172a', skin: '#f1c27d', hair: '#171717', style: 'glasses' },
-    { id: 'visual',     dept: 'dept-studio', isMgr: false, short: 'Họa Sĩ AI',      name: 'Họa Sĩ AI Thumbnail & B-roll',        role: 'Tạo prompt Thumbnail 9:16, Spec Card & chuỗi B-roll Veo/Kling', x: -5.30, z: 0.45, sx: -5.30, sz: 0.90, accent: '#f59e0b', suit: '#b45309', shirt: '#fffbeb', tie: null,      pants: '#1e293b', skin: '#ffdbac', hair: '#78350f', style: 'cap' },
-    { id: 'director',   dept: 'dept-studio', isMgr: false, short: 'CapCut AI',      name: 'Đạo Diễn Quay Dựng CapCut 9:16',      role: 'Lập bảng Shotlist 2–4s, text overlay & hiệu ứng chuyển cảnh', x: -5.30, z: 2.25, sx: -5.30, sz: 2.70, accent: '#f97316', suit: '#c2410c', shirt: '#fff7ed', tie: null,      pants: '#1e293b', skin: '#f8d5b0', hair: '#18181b', style: 'cap' },
-    { id: 'audio',      dept: 'dept-studio', isMgr: false, short: 'Âm Thanh',       name: 'Chuyên gia Giọng Đọc & Sound FX',     role: 'Chọn nhạc Commercial Library, nhịp giọng & SFX giữ chân',    x: -3.85, z: 3.35, sx: -3.85, sz: 3.80, accent: '#fb923c', suit: '#7c2d12', shirt: '#fff7ed', tie: null,      pants: '#1e293b', skin: '#ffe0bd', hair: '#27272a', style: 'headset' },
-
-    // Dept 4: Chính Sách & Bản Quyền (3: 1 Manager + 2 Specialists)
-    { id: 'mgr-policy', dept: 'dept-policy', isMgr: true,  short: '⭐ TP Kiểm Duyệt', name: 'Trưởng phòng Kiểm Duyệt (mgr-policy)', role: 'Ký chứng nhận SAFE PASS — có quyền chặn nếu có rủi ro gậy kênh', x: 3.65, z: 1.55, sx: 3.65, sz: 1.98, accent: '#dc2626', suit: '#991b1b', shirt: '#fef2f2', tie: '#facc15', pants: '#0f172a', skin: '#f5cfa0', hair: '#18181b', style: 'glasses' },
-    { id: 'policy',     dept: 'dept-policy', isMgr: false, short: 'Từ Cấm',           name: 'NV Quét Từ Cấm TikTok Shop',          role: 'Rà soát từ nhạy cảm, cam kết 100% & điều hướng ngoài sàn',       x: 5.30, z: 0.65, sx: 5.30, sz: 1.10, accent: '#ef4444', suit: '#b91c1c', shirt: '#fef2f2', tie: null,      pants: '#1e293b', skin: '#ffdbac', hair: '#27272a', style: 'glasses' },
-    { id: 'copyright',  dept: 'dept-policy', isMgr: false, short: 'Bản Quyền',        name: 'NV Kiểm Tra Bản Quyền & Footage',     role: 'Kiểm tra bản quyền nhạc thương mại, logo & độ xác thực thông số', x: 5.30, z: 2.65, sx: 5.30, sz: 3.10, accent: '#f87171', suit: '#7f1d1d', shirt: '#fef2f2', tie: null,      pants: '#1e293b', skin: '#f1c27d', hair: '#451a03', style: 'bob' },
-
-    // Dept 5: Tăng Trưởng & SEO (4: 1 Manager + 3 Specialists)
-    { id: 'mgr-growth', dept: 'dept-growth', isMgr: true,  short: '⭐ TP Growth',  name: 'Trưởng phòng Tăng Trưởng (mgr-growth)', role: 'Duyệt gói SEO, kịch bản seeding & Feedback Loop nộp lên CEO', x: 0.0,  z: 2.15, sx: 0.0,  sz: 2.58, accent: '#059669', suit: '#065f46', shirt: '#ecfdf5', tie: '#f59e0b', pants: '#0f172a', skin: '#f5cfa0', hair: '#18181b', style: 'glasses' },
-    { id: 'seo',        dept: 'dept-growth', isMgr: false, short: 'SEO & Đăng',    name: 'NV SEO TikTok Search & Cover Text',     role: 'Từ khóa tìm kiếm, 3 Cover Text, Caption, 6 Hashtag & giờ vàng', x: -1.55, z: 3.55, sx: -1.55, sz: 3.98, accent: '#10b981', suit: '#047857', shirt: '#ecfdf5', tie: null,      pants: '#1e293b', skin: '#f8d5b0', hair: '#1e1b4b', style: 'glasses' },
-    { id: 'seeder',     dept: 'dept-growth', isMgr: false, short: 'Seeding',       name: 'NV Seeding & Video Reply Bình Luận',    role: 'Soạn 3–5 bình luận mồi đẩy thuật toán & ý tưởng Reply-by-Video', x: 0.0,   z: 3.55, sx: 0.0,   sz: 3.98, accent: '#34d399', suit: '#064e3b', shirt: '#ecfdf5', tie: null,      pants: '#1e293b', skin: '#ffe0bd', hair: '#3b1c32', style: 'bob' },
-    { id: 'analyst',    dept: 'dept-growth', isMgr: false, short: 'Phân Tích',     name: 'NV Phân Tích Chỉ Số & GPM Giỏ Hàng',    role: 'Đọc Hook Rate 3s, Retention, Save/View & phát Feedback Loop',   x: 1.55,  z: 3.55, sx: 1.55,  sz: 3.98, accent: '#14b8a6', suit: '#0f766e', shirt: '#f0fdfa', tie: null,      pants: '#0f172a', skin: '#ffdbac', hair: '#27272a', style: 'glasses' }
+    {
+      id: 'dieu-phoi', dept: 'dept-exec', isCeo: true, isMgr: true, short: '👑 CEO dieu-phoi', name: 'Giám Đốc Điều Phối dieu-phoi',
+      role: 'Nhận yêu cầu từ chủ kênh, phân bổ KPI xuống 5 Trưởng phòng, chỉ nhận bài đã có chữ ký duyệt từ Trưởng phòng và chốt Quality Gate 5/5 cuối cùng.',
+      deliverable: 'Lệnh chiến dịch + Bản tổng hợp hoàn chỉnh 5 phòng (PASS 5/5)',
+      approver: 'Chủ kênh TikTok',
+      x: 0.0, z: -3.25, sx: 0.0, sz: -2.75, accent: '#2563eb', suit: '#1e3a8a', shirt: '#eff6ff', tie: '#ef4444', pants: '#0f172a', skin: '#ffdbac', hair: '#18181b', style: 'ceo', elevated: true
+    },
+    // Phòng 1: R&D & Giá (3)
+    {
+      id: 'mgr-trend', dept: 'dept-trend', isMgr: true, short: '⭐ TP R&D', name: 'Trưởng phòng R&D (mgr-trend)',
+      role: 'Kiểm chứng độ chính xác thông số kỹ thuật, giá thị trường VN và duyệt góc đánh viral trước khi ký gửi lên CEO dieu-phoi.',
+      deliverable: 'Hồ sơ Trend Brief & So kèo giá có dấu ⭐ TP R&D DUYỆT ✓',
+      approver: '👑 CEO dieu-phoi',
+      x: -3.95, z: -2.25, sx: -3.95, sz: -1.82, accent: '#0891b2', suit: '#0e7490', shirt: '#ecfeff', tie: '#f59e0b', pants: '#0f172a', skin: '#f8d5b0', hair: '#18181b', style: 'glasses'
+    },
+    {
+      id: 'trend', dept: 'dept-trend', isMgr: false, short: 'Săn Trend', name: 'NV Săn Trend Công Nghệ',
+      role: 'Theo dõi sản phẩm mới ra mắt (điện thoại, laptop, tai nghe, gadget) và đề xuất 3 góc review dễ lên xu hướng TikTok tuần.',
+      deliverable: 'Phiếu Trend Brief + 3 góc khai thác viral',
+      approver: '⭐ TP R&D (mgr-trend)',
+      x: -5.30, z: -3.40, sx: -5.30, sz: -2.95, accent: '#06b6d4', suit: '#155e75', shirt: '#ecfeff', tie: null, pants: '#1e293b', skin: '#ffdbac', hair: '#451a03', style: 'headset'
+    },
+    {
+      id: 'price-hunter', dept: 'dept-trend', isMgr: false, short: 'Săn Giá', name: 'NV Săn Giá & So Kèo Đối Thủ',
+      role: 'Đối chiếu giá thực tế trên TikTok Shop & đại lý VN, tìm các kèo chênh giá/nghịch lý sale (12.12, Noel) để tạo điểm nhấn bóc deal.',
+      deliverable: 'Bảng so sánh giá VN + 2 đối thủ cùng tầm giá',
+      approver: '⭐ TP R&D (mgr-trend)',
+      x: -3.00, z: -3.40, sx: -3.00, sz: -2.95, accent: '#22d3ee', suit: '#164e63', shirt: '#ecfeff', tie: null, pants: '#1e293b', skin: '#f1c27d', hair: '#27272a', style: 'cap'
+    },
+    // Phòng 2: Nội Dung & Affiliate (4)
+    {
+      id: 'mgr-content', dept: 'dept-content', isMgr: true, short: '⭐ TP Biên Tập', name: 'Trưởng phòng Biên Tập (mgr-content)',
+      role: 'Duyệt nhịp kịch bản 3 giây đầu, đảm bảo lời thoại tự nhiên không văn mẫu và CTA giỏ hàng lồng ghép mượt trước khi gửi CEO.',
+      deliverable: 'Kịch bản hoàn chỉnh + CTA Affiliate có dấu ⭐ TP BIÊN TẬP DUYỆT ✓',
+      approver: '👑 CEO dieu-phoi',
+      x: 3.95, z: -2.15, sx: 3.95, sz: -1.72, accent: '#9333ea', suit: '#6b21a8', shirt: '#faf5ff', tie: '#f59e0b', pants: '#0f172a', skin: '#ffe0bd', hair: '#3b1c32', style: 'glasses'
+    },
+    {
+      id: 'script', dept: 'dept-content', isMgr: false, short: 'Biên Kịch', name: 'NV Biên Kịch Nhịp Nhanh',
+      role: 'Viết lời thoại review 45–60 giây chia rõ mốc giây (00:00 → 00:55), nêu rõ cả ưu lẫn nhược điểm thực tế để tạo độ tin cậy.',
+      deliverable: 'Production Script chi tiết từng mốc giây',
+      approver: '⭐ TP Biên Tập (mgr-content)',
+      x: 2.95, z: -3.40, sx: 2.95, sz: -2.95, accent: '#a855f7', suit: '#7e22ce', shirt: '#faf5ff', tie: null, pants: '#1e293b', skin: '#ffdbac', hair: '#3b1c32', style: 'bob'
+    },
+    {
+      id: 'hook-lab', dept: 'dept-content', isMgr: false, short: 'Hook 3s', name: 'Chuyên gia Hook 3s & Kéo Comment',
+      role: 'Viết 3–5 biến thể Hook mở đầu A/B/C gây tò mò trong 3 giây đầu và thiết kế câu hỏi mở cuối video kích thích tranh luận văn minh.',
+      deliverable: 'Bộ 3 Hook A/B/C + Câu hỏi kéo bình luận',
+      approver: '⭐ TP Biên Tập (mgr-content)',
+      x: 4.35, z: -3.40, sx: 4.35, sz: -2.95, accent: '#c084fc', suit: '#581c87', shirt: '#faf5ff', tie: null, pants: '#1e293b', skin: '#f8d5b0', hair: '#18181b', style: 'headset'
+    },
+    {
+      id: 'affiliate', dept: 'dept-content', isMgr: false, short: 'Affiliate', name: 'NV Affiliate & Giỏ Hàng TikTok Shop',
+      role: 'Soạn câu CTA mềm hướng mắt về giỏ hàng góc trái không bị bóp view, viết comment ghim bóc voucher & gợi ý 2 phụ kiện bán kèm.',
+      deliverable: 'Gói CTA giỏ hàng + Comment ghim chuyển đổi đơn',
+      approver: '⭐ TP Biên Tập (mgr-content)',
+      x: 5.45, z: -2.75, sx: 5.45, sz: -2.30, accent: '#ec4899', suit: '#be185d', shirt: '#fdf2f8', tie: null, pants: '#1e293b', skin: '#fde2c4', hair: '#500724', style: 'bob'
+    },
+    // Phòng 3: Studio AI & CapCut (4)
+    {
+      id: 'mgr-studio', dept: 'dept-studio', isMgr: true, short: '⭐ GĐ Studio', name: 'Giám Đốc Sản Xuất (mgr-studio)',
+      role: 'Nghiệm thu khớp Timecode 100% giữa lời thoại, hình ảnh/video AI, bảng dựng CapCut và lớp âm thanh trước khi ký nộp CEO.',
+      deliverable: 'Gói sản xuất CapCut + Visual AI + Audio có dấu ⭐ GĐ STUDIO DUYỆT ✓',
+      approver: '👑 CEO dieu-phoi',
+      x: -3.55, z: 1.55, sx: -3.55, sz: 1.98, accent: '#ea580c', suit: '#9a3412', shirt: '#fff7ed', tie: '#f59e0b', pants: '#0f172a', skin: '#f1c27d', hair: '#171717', style: 'glasses'
+    },
+    {
+      id: 'visual', dept: 'dept-studio', isMgr: false, short: 'Họa Sĩ AI', name: 'Họa Sĩ AI Thumbnail & B-roll',
+      role: 'Thiết kế Prompt Thumbnail 9:16 đồng bộ kênh, bố cục bảng Spec Card 4 dòng và 3–5 Prompt B-roll AI (Veo/Kling) cho máy chưa cầm trên tay.',
+      deliverable: 'Prompt Thumbnail 9:16 + Spec Card + Chuỗi Prompt B-roll AI',
+      approver: '⭐ GĐ Studio (mgr-studio)',
+      x: -5.30, z: 0.45, sx: -5.30, sz: 0.90, accent: '#f59e0b', suit: '#b45309', shirt: '#fffbeb', tie: null, pants: '#1e293b', skin: '#ffdbac', hair: '#78350f', style: 'cap'
+    },
+    {
+      id: 'director', dept: 'dept-studio', isMgr: false, short: 'CapCut AI', name: 'Đạo Diễn Quay Dựng CapCut 9:16',
+      role: 'Chia kịch bản thành bảng Shotlist 2–4 giây/cảnh, chọn góc quay cận/toàn, chữ Text Overlay ≤ 6 từ và hiệu ứng zoom/chuyển cảnh CapCut.',
+      deliverable: 'Bảng Shotlist CapCut 9:16 từng giây',
+      approver: '⭐ GĐ Studio (mgr-studio)',
+      x: -5.30, z: 2.25, sx: -5.30, sz: 2.70, accent: '#f97316', suit: '#c2410c', shirt: '#fff7ed', tie: null, pants: '#1e293b', skin: '#f8d5b0', hair: '#18181b', style: 'cap'
+    },
+    {
+      id: 'audio', dept: 'dept-studio', isMgr: false, short: 'Âm Thanh', name: 'Chuyên gia Giọng Đọc & Sound FX',
+      role: 'Chọn tốc độ đọc (1.05x–1.1x), nhạc nền Commercial Library hợp vibe công nghệ và gài hiệu ứng SFX (Whoosh, Pop, Glitch) tại các mốc chuyển cảnh.',
+      deliverable: 'Bản thiết kế nhịp giọng + Nhạc nền + Điểm đặt SFX CapCut',
+      approver: '⭐ GĐ Studio (mgr-studio)',
+      x: -3.85, z: 3.35, sx: -3.85, sz: 3.80, accent: '#fb923c', suit: '#7c2d12', shirt: '#fff7ed', tie: null, pants: '#1e293b', skin: '#ffe0bd', hair: '#27272a', style: 'headset'
+    },
+    // Phòng 4: Chính Sách & Bản Quyền (3)
+    {
+      id: 'mgr-policy', dept: 'dept-policy', isMgr: true, short: '⭐ TP Kiểm Duyệt', name: 'Trưởng phòng Kiểm Duyệt (mgr-policy)',
+      role: 'Ký chứng nhận SAFE PASS bảo vệ kênh — có toàn quyền CHẶN & trả về phòng Nội dung sửa nếu còn từ cấm hoặc nguy cơ dính gậy bản quyền.',
+      deliverable: 'Chứng nhận ⭐ TP KIỂM DUYỆT: SAFE PASS ✓ gửi CEO',
+      approver: '👑 CEO dieu-phoi',
+      x: 3.65, z: 1.55, sx: 3.65, sz: 1.98, accent: '#dc2626', suit: '#991b1b', shirt: '#fef2f2', tie: '#facc15', pants: '#0f172a', skin: '#f5cfa0', hair: '#18181b', style: 'glasses'
+    },
+    {
+      id: 'policy', dept: 'dept-policy', isMgr: false, short: 'Từ Cấm', name: 'NV Quét Từ Cấm TikTok Shop',
+      role: 'Soi toàn bộ lời thoại, text overlay & caption để loại sạch từ nhạy cảm (rẻ nhất, 100%, giá sốc, tên sàn ngoài) và đề xuất câu thay thế an toàn.',
+      deliverable: 'Bảng rà soát Từ gốc → Lý do rủi ro → Câu thay thế an toàn',
+      approver: '⭐ TP Kiểm Duyệt (mgr-policy)',
+      x: 5.30, z: 0.65, sx: 5.30, sz: 1.10, accent: '#ef4444', suit: '#b91c1c', shirt: '#fef2f2', tie: null, pants: '#1e293b', skin: '#ffdbac', hair: '#27272a', style: 'glasses'
+    },
+    {
+      id: 'copyright', dept: 'dept-policy', isMgr: false, short: 'Bản Quyền', name: 'NV Kiểm Tra Bản Quyền & Footage',
+      role: 'Xác minh nhạc nền không dính bản quyền thương mại, không dùng clip re-up có watermark hãng và kiểm chứng tính khách quan khi so sánh.',
+      deliverable: 'Phiếu xác nhận sạch bản quyền âm thanh & hình ảnh',
+      approver: '⭐ TP Kiểm Duyệt (mgr-policy)',
+      x: 5.30, z: 2.65, sx: 5.30, sz: 3.10, accent: '#f87171', suit: '#7f1d1d', shirt: '#fef2f2', tie: null, pants: '#1e293b', skin: '#f1c27d', hair: '#451a03', style: 'bob'
+    },
+    // Phòng 5: Tăng Trưởng & SEO (4)
+    {
+      id: 'mgr-growth', dept: 'dept-growth', isMgr: true, short: '⭐ TP Growth', name: 'Trưởng phòng Tăng Trưởng (mgr-growth)',
+      role: 'Duyệt trọn gói SEO đăng bài, chiến dịch seeding bình luận và báo cáo Feedback Loop tối ưu view & đơn hàng trước khi gửi lên CEO.',
+      deliverable: 'Gói Xuất Bản & Tăng Trưởng có dấu ⭐ TP GROWTH DUYỆT ✓',
+      approver: '👑 CEO dieu-phoi',
+      x: 0.0, z: 2.15, sx: 0.0, sz: 2.58, accent: '#059669', suit: '#065f46', shirt: '#ecfdf5', tie: '#f59e0b', pants: '#0f172a', skin: '#f5cfa0', hair: '#18181b', style: 'glasses'
+    },
+    {
+      id: 'seo', dept: 'dept-growth', isMgr: false, short: 'SEO & Đăng', name: 'NV SEO TikTok Search & Cover Text',
+      role: 'Chọn 1 từ khóa tìm kiếm chính + 3 từ khóa phụ, viết 3 phương án Cover Text (3–5 từ), Caption 2 dòng + 6 Hashtag 3 tầng và khung giờ đăng vàng VN.',
+      deliverable: 'Bộ từ khóa SEO + 3 Cover Text + Caption + 6 Hashtag + Giờ đăng',
+      approver: '⭐ TP Growth (mgr-growth)',
+      x: -1.55, z: 3.55, sx: -1.55, sz: 3.98, accent: '#10b981', suit: '#047857', shirt: '#ecfdf5', tie: null, pants: '#1e293b', skin: '#f8d5b0', hair: '#1e1b4b', style: 'glasses'
+    },
+    {
+      id: 'seeder', dept: 'dept-growth', isMgr: false, short: 'Seeding', name: 'NV Seeding & Video Reply Bình Luận',
+      role: 'Soạn sẵn 3–5 bình luận mồi tranh luận văn minh đẩy thuật toán phân phối, kịch bản trả lời hỏi giá và gom câu hỏi hot làm video Reply-by-Video.',
+      deliverable: 'Bộ 5 comment mồi seeding + 2 ý tưởng video Reply bình luận',
+      approver: '⭐ TP Growth (mgr-growth)',
+      x: 0.0, z: 3.55, sx: 0.0, sz: 3.98, accent: '#34d399', suit: '#064e3b', shirt: '#ecfdf5', tie: null, pants: '#1e293b', skin: '#ffe0bd', hair: '#3b1c32', style: 'bob'
+    },
+    {
+      id: 'analyst', dept: 'dept-growth', isMgr: false, short: 'Phân Tích', name: 'NV Phân Tích Chỉ Số & GPM Giỏ Hàng',
+      role: 'Đo Hook Rate 3 giây đầu, tỷ lệ xem hết (Retention), Save/View và doanh thu giỏ hàng (GPM) sau 24h để gửi Feedback Loop cải thiện clip sau.',
+      deliverable: 'Báo cáo chỉ số 24h/7 ngày + Đề xuất tối ưu vòng tiếp theo',
+      approver: '⭐ TP Growth (mgr-growth)',
+      x: 1.55, z: 3.55, sx: 1.55, sz: 3.98, accent: '#14b8a6', suit: '#0f766e', shirt: '#f0fdfa', tie: null, pants: '#0f172a', skin: '#ffdbac', hair: '#27272a', style: 'glasses'
+    }
   ];
   const AGENT_MAP = Object.fromEntries(ROSTER.map((a) => [a.id, a]));
 
   const DEPT_PROMPTS = {
-    'dieu-phoi': 'Bạn là CEO dieu-phoi tại Trụ sở Cao ốc Tầng 20 quản lý 5 Trưởng phòng (19 Agent) làm kênh TikTok công nghệ. Trả lời ngắn gọn, sắc bén bằng tiếng Việt cách giao việc xuống 5 Trưởng phòng.',
+    'dieu-phoi': 'Bạn là CEO dieu-phoi tại Trụ sở Phi hành gia Tầng 20 quản lý 5 Trưởng phòng (19 Agent) làm kênh TikTok công nghệ. Trả lời ngắn gọn, sắc bén bằng tiếng Việt cách giao việc xuống 5 Trưởng phòng.',
     'dept-trend': 'Bạn là Trưởng phòng R&D (mgr-trend) tổng hợp báo cáo của NV Săn Trend + NV Săn Giá cho video TikTok công nghệ. Xuất 2 phần ngắn gọn: 1) Trend Brief & So kèo giá VN (không bịa số nếu chưa chắc), 2) Dấu ký [⭐ TP R&D DUYỆT ✓] nêu rõ lý do chọn góc đánh này trước khi gửi CEO dieu-phoi.',
     'dept-content': 'Bạn là Trưởng phòng Biên Tập (mgr-content) tổng hợp bài của Biên Kịch + Hook 3s + Affiliate Shop. Xuất: 1) 3 Hook A/B/C (3s đầu), 2) Lời thoại 45–55s tự nhiên kèm CTA giỏ hàng mềm & comment ghim, 3) Dấu ký [⭐ TP BIÊN TẬP DUYỆT ✓] gửi CEO dieu-phoi.',
     'dept-policy': 'Bạn là Trưởng phòng Kiểm Duyệt (mgr-policy) tổng hợp rà soát của Quét Từ Cấm + Soi Bản Quyền cho kịch bản & CTA vừa viết. Xuất: 1) Bảng kiểm 5 lớp TikTok/TikTok Shop & bản quyền nhạc, 2) Từ cần thay thế an toàn, 3) Chứng nhận [⭐ TP KIỂM DUYỆT: SAFE PASS ✓] gửi CEO dieu-phoi.',
@@ -390,7 +532,7 @@
           deliverables: {
             'dept-trend': '[NV Săn Trend + NV Săn Giá]\n• Góc viral: Phân tích nghịch lý cụm đôi Leica 200MP giá 21,5tr đối đầu flagship cũ giảm sâu.\n• So kèo giá VN: Đặt cạnh iPhone 17 Pro / S25 Ultra hàng chính hãng dịp cuối năm.\n\n⭐ TP R&D DUYỆT ✓: Thông số & góc phản biện sắc nét, đã ký duyệt chuyển CEO dieu-phoi.',
             'dept-content': '[Biên Kịch + Hook 3s + Affiliate Shop]\n• Hook A (00:00–00:03): "21 triệu rưỡi cho cặp Leica 200MP — khoan đặt cọc nếu bạn chưa xem 3 điểm này!"\n• Lời thoại 55s: Test nhanh zoom 3x, nhiệt độ 4K60 và thời lượng pin thực tế.\n• CTA Affiliate mềm: "Mình gắn đúng gian hàng chính hãng kèm sạc nhanh ở góc trái để bạn tự đối chiếu mã giảm."\n• Comment ghim: "Bản 12/256GB tối ưu nhất cho quay TikTok, nhớ áp voucher sàn góc trái!"\n\n⭐ TP BIÊN TẬP DUYỆT ✓: Nhịp 3s sắc, CTA tự nhiên không bóp view — đã nộp CEO dieu-phoi.',
-            'dept-policy': '[Quét Từ Cấm + Soi Bản Quyền]\n• Đã thay "rẻ nhất phân khúc" → "mức giá dễ tiếp cận hơn mặt bằng flagship".\n• Loại bỏ hoàn toàn tên sàn thương mại điện tử ngoài.\n• Nhạc nền: Commercial Music Library (an toàn gắn giỏ hàng).\n\n⭐ TP KIỂM DUYỆT: SAFE PASS ✓ — Không có rủi ro gậy kênh, đã nộp CEO dieu-phoi.',
+            'dept-policy': '[Quét Từ Cấm + Soi Bản Quyền]\n• Đã thay "rẻ nhất phân khúc" → "mức giá dễ tiếp cận hơn mặt bằng flagship".\n• Loại bỏ hoàn toàn tên sàn ngoài.\n• Nhạc nền: Commercial Music Library (an toàn gắn giỏ hàng).\n\n⭐ TP KIỂM DUYỆT: SAFE PASS ✓ — Không có rủi ro gậy kênh, đã nộp CEO dieu-phoi.',
             'dept-studio': '[Họa Sĩ AI + CapCut AI + Thiết Kế Âm Thanh]\n• Prompt Thumbnail 9:16: Ultra-sharp macro of sleek flagship smartphone dual Leica camera lens, cyan and amber studio rim lighting, clean dark glass desk, high contrast top space for Vietnamese bold title.\n• Shotlist CapCut 2–4s: 00:00 Zoom cụm camera + SFX Whoosh | 00:04 Spec Card 4 dòng | 00:25 B-roll so sánh thực tế | 00:46 Chốt CTA góc trái.\n• Âm thanh: Giọng nhịp 1.08x + nhạc tech beat nhẹ -18dB.\n\n⭐ GĐ STUDIO DUYỆT ✓: Khớp Timecode 100% giữa hình AI, CapCut & SFX — đã nộp CEO dieu-phoi.',
             'dept-growth': '[SEO & Đăng Bài + Seeding Reply + Phân Tích]\n• Từ khóa chính: review xiaomi 18 | Cover Text: "XIAOMI 18: KHOAN MUA!"\n• Caption: Review nhanh Xiaomi 18 camera Leica 200MP — bạn chọn bản thường hay chờ bản Pro? #reviewxiaomi18 #xiaomi18 #reviewcongnghe #techreviewvn #tiktokshop #dienthoai\n• Comment mồi Seeding: "Đang phân vân con này với 17 Pro cũ, bác nào dùng rồi cho xin cảm nhận pin với!"\n• Giờ đăng vàng: 19:45 tối nay.\n\n⭐ TP GROWTH DUYỆT ✓: Đủ gói SEO + Seeding + KPI Retention >72% — đã bàn giao CEO dieu-phoi!'
           }
@@ -401,7 +543,7 @@
         { id: 'CARD-05', title: 'Pin sạc dự phòng cáp rút sale ~506k: Đáng chốt Noel?',    stage: 'qg',       dept: 'dept-policy',  priority: 'Cần ký QG', metric: '⭐ TP Kiểm Duyệt đang ký SAFE',  deliverables: {} }
       ],
       discussions: [
-        { actor: 'dieu-phoi',   role: '👑 CEO Điều Phối (Tầng 20)', time: '10:05', text: 'Chào mừng toàn thể 19 nhân sự thuộc 5 Phòng ban chính thức vận hành tại Trụ sở Cao ốc Công nghệ Tầng 20! Từ hôm nay áp dụng kỷ luật Duyệt 2 Tầng: Trưởng phòng ký duyệt xong mới chuyển hồ sơ lên bàn CEO.' },
+        { actor: 'dieu-phoi',   role: '👑 CEO Điều Phối (Tầng 20)', time: '10:05', text: 'Chào mừng toàn thể 19 nhân sự tới Trụ sở Công nghệ Phi hành gia Tầng 20! Kiểm tra chi tiết nhiệm vụ từng người tại Tab "📋 Bảng Phân Chia Công Việc (19 NV)".' },
         { actor: 'mgr-policy',  role: '⭐ TP Kiểm Duyệt',          time: '10:09', text: 'Phòng Chính Sách (3 người) đã ký SAFE PASS cho thẻ CARD-01 (Xiaomi 18) và vừa chuyển hồ sơ lên bàn CEO dieu-phoi.' },
         { actor: 'mgr-content', role: '⭐ TP Biên Tập',            time: '10:12', text: 'Phòng Nội Dung (4 người) đang rà Hook 3s + CTA Affiliate cho Edifier Lolli Spark, xong sẽ ký duyệt ngay.' },
         { actor: 'mgr-studio',  role: '⭐ GĐ Sản Xuất Studio',     time: '10:15', text: 'Phòng Studio (4 người) đang đồng bộ Họa Sĩ AI, CapCut và Thiết Kế Âm Thanh cho MacBook Neo.' }
@@ -423,44 +565,56 @@
   function savePlatform() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(platform)); } catch {} }
 
   const STAGES = [
-    { key: 'trend',    title: '1. 🔭 R&D & Giá',        dept: 'dept-trend' },
-    { key: 'script',   title: '2. ✍️ Nội Dung & Aff',   dept: 'dept-content' },
-    { key: 'qg',       title: '3. 🛡️ Chính Sách SAFE',  dept: 'dept-policy' },
-    { key: 'director', title: '4. 🎬 Studio AI & Edit', dept: 'dept-studio' },
-    { key: 'done',     title: '5. 🚀 Growth & CEO PASS',dept: 'dept-growth' }
+    { key: 'trend',    title: '1. 🔭 R&D & Giá',         dept: 'dept-trend' },
+    { key: 'script',   title: '2. ✍️ Nội Dung & Aff',    dept: 'dept-content' },
+    { key: 'qg',       title: '3. 🛡️ Chính Sách SAFE',   dept: 'dept-policy' },
+    { key: 'director', title: '4. 🎬 Studio AI & Edit',  dept: 'dept-studio' },
+    { key: 'done',     title: '5. 🚀 Growth & CEO PASS', dept: 'dept-growth' }
   ];
   const DELIV_LABELS = { 'dept-trend': '1. 🔭 R&D (TP Duyệt)', 'dept-content': '2. ✍️ Nội Dung (TP Duyệt)', 'dept-policy': '3. 🛡️ Chính Sách (SAFE)', 'dept-studio': '4. 🎬 Studio AI (TP Duyệt)', 'dept-growth': '5. 🚀 Growth & SEO (TP Duyệt)' };
 
-  // Neighboring skyscrapers rising from deep street level (y = +5.6) around Floor 20!
-  // All placed strictly behind/beside Floor 20 (z <= -8.0 or x <= -10.5) for 100% unobstructed view!
+  // Rich Multi-Tiered Detailed 3D Skyscrapers rising from streetY = 4.6 around Floor 20!
   const SKY_TOWERS = [
-    { x: -11.5, z: -8.6, dx: 3.6, topY: -2.2, dz: 3.4, dTop: '#dbeafe', dL: '#cbd5e1', dR: '#94a3b8', nTop: '#0f172a', nL: '#0b1324', nR: '#162442', win: '#38bdf8', spire: true },
-    { x:  -5.6, z: -9.4, dx: 4.2, topY: -1.4, dz: 3.2, dTop: '#e0f2fe', dL: '#bae6fd', dR: '#7dd3fc', nTop: '#172554', nL: '#0c1630', nR: '#1e3a8a', win: '#93c5fd', spire: true },
-    { x:   1.4, z: -9.2, dx: 4.0, topY:  0.6, dz: 3.2, dTop: '#f1f5f9', dL: '#cbd5e1', dR: '#94a3b8', nTop: '#1e293b', nL: '#0f172a', nR: '#334155', win: '#fde68a', spire: false },
-    { x:   7.8, z: -8.8, dx: 3.8, topY: -0.9, dz: 3.2, dTop: '#cffafe', dL: '#a5f3fc', dR: '#67e8f9', nTop: '#164e63', nL: '#083344', nR: '#155e75', win: '#22d3ee', spire: true },
-    { x: -11.6, z: -1.6, dx: 3.4, topY:  0.1, dz: 3.6, dTop: '#e2e8f0', dL: '#cbd5e1', dR: '#94a3b8', nTop: '#1e293b', nL: '#0f172a', nR: '#334155', win: '#a5f3fc', spire: false },
-    { x: -11.6, z:  4.2, dx: 3.2, topY:  1.4, dz: 3.4, dTop: '#f1f5f9', dL: '#cbd5e1', dR: '#94a3b8', nTop: '#0f172a', nL: '#090f1d', nR: '#1e293b', win: '#bfdbfe', spire: false },
-    { x:  11.8, z: -4.2, dx: 3.2, topY:  1.6, dz: 3.4, dTop: '#e0f2fe', dL: '#bae6fd', dR: '#93c5fd', nTop: '#172554', nL: '#0f172a', nR: '#1e3a8a', win: '#38bdf8', spire: false }
+    { x: -11.6, z: -8.6, dx: 3.8, topY: -2.4, dz: 3.6, dTop: '#dbeafe', dL: '#cbd5e1', dR: '#94a3b8', nTop: '#0f172a', nL: '#0b1324', nR: '#162442', win: '#38bdf8', spire: true,  crown: true,  helipad: false },
+    { x:  -5.6, z: -9.5, dx: 4.4, topY: -1.6, dz: 3.4, dTop: '#e0f2fe', dL: '#bae6fd', dR: '#7dd3fc', nTop: '#172554', nL: '#0c1630', nR: '#1e3a8a', win: '#93c5fd', spire: true,  crown: true,  helipad: false },
+    { x:   1.4, z: -9.3, dx: 4.2, topY:  0.2, dz: 3.4, dTop: '#f1f5f9', dL: '#e2e8f0', dR: '#94a3b8', nTop: '#1e293b', nL: '#0f172a', nR: '#334155', win: '#fde68a', spire: false, crown: true,  helipad: true  },
+    { x:   7.8, z: -8.8, dx: 4.0, topY: -1.1, dz: 3.4, dTop: '#cffafe', dL: '#a5f3fc', dR: '#67e8f9', nTop: '#164e63', nL: '#083344', nR: '#155e75', win: '#22d3ee', spire: true,  crown: true,  helipad: false },
+    { x: -11.6, z: -1.6, dx: 3.6, topY:  0.1, dz: 3.8, dTop: '#e2e8f0', dL: '#cbd5e1', dR: '#94a3b8', nTop: '#1e293b', nL: '#0f172a', nR: '#334155', win: '#a5f3fc', spire: false, crown: true,  helipad: true  },
+    { x: -11.6, z:  4.2, dx: 3.4, topY:  1.1, dz: 3.4, dTop: '#fef3c7', dL: '#fde68a', dR: '#f59e0b', nTop: '#451a03', nL: '#271003', nR: '#78350f', win: '#fde047', spire: false, crown: false, helipad: false },
+    { x:  11.8, z: -3.6, dx: 3.4, topY:  0.9, dz: 3.6, dTop: '#e0f2fe', dL: '#bae6fd', dR: '#93c5fd', nTop: '#172554', nL: '#0f172a', nR: '#1e3a8a', win: '#38bdf8', spire: true,  crown: true,  helipad: false },
+    { x:  12.2, z:  3.4, dx: 3.2, topY:  1.8, dz: 3.2, dTop: '#ede9fe', dL: '#ddd6fe', dR: '#a78bfa', nTop: '#2e1065', nL: '#1e1b4b', nR: '#4c1d95', win: '#c084fc', spire: false, crown: false, helipad: true  }
   ];
 
-  // Drifting high-altitude clouds BELOW Floor 20!
+  // Lush 3D Street & Park Trees lining the roads around our Tower base (y = 4.6) + rooftop eco-trees!
+  const STREET_TREES = [
+    { x: -8.6, z:  5.6, s: 1.15 }, { x: -5.4, z: 5.6, s: 1.05 }, { x: -2.0, z: 5.6, s: 1.10 }, { x: 1.6, z: 5.6, s: 1.05 }, { x: 5.0, z: 5.6, s: 1.15 },
+    { x: -8.4, z: 10.1, s: 1.20 }, { x: -4.6, z:10.1, s: 1.10 }, { x: -0.8, z:10.1, s: 1.25 }, { x: 3.0, z:10.1, s: 1.10 }, { x: 6.4, z:10.1, s: 1.15 },
+    { x:  6.9, z:  3.6, s: 1.05 }, { x:  6.9, z: 0.4, s: 1.15 }, { x:  6.9, z:-2.8, s: 1.05 },
+    { x: 10.6, z:  1.2, s: 1.10 }, { x: 10.6, z:-1.4, s: 1.15 }, { x: 10.6, z: 6.0, s: 1.10 },
+    { x: -7.8, z:  1.8, s: 1.15 }, { x: -7.8, z:-0.4, s: 1.05 }, { x: -7.8, z:-4.2, s: 1.15 }, { x: -7.8, z: 3.8, s: 1.10 }
+  ];
+
+  // 10 Real 3D Cars (3D chassis + cabin + lights!) driving on 2-lane avenues around the skyscraper!
+  const STREET_CARS = [
+    { axis: 'x', pos: -13.0, lane: 6.85, dir:  1, speed: 3.8, len: 1.45, wid: 0.72, h: 0.42, body: '#ef4444', roof: '#fca5a5' },
+    { axis: 'x', pos:  -5.5, lane: 6.85, dir:  1, speed: 3.2, len: 1.50, wid: 0.74, h: 0.44, body: '#eab308', roof: '#fef08a' },
+    { axis: 'x', pos:   3.2, lane: 6.85, dir:  1, speed: 3.5, len: 1.70, wid: 0.78, h: 0.60, body: '#ffffff', roof: '#cbd5e1' },
+    { axis: 'x', pos:  11.0, lane: 8.45, dir: -1, speed: 4.0, len: 1.45, wid: 0.72, h: 0.42, body: '#3b82f6', roof: '#93c5fd' },
+    { axis: 'x', pos:   2.5, lane: 8.45, dir: -1, speed: 3.3, len: 1.55, wid: 0.76, h: 0.48, body: '#10b981', roof: '#6ee7b7' },
+    { axis: 'x', pos:  -6.5, lane: 8.45, dir: -1, speed: 3.6, len: 1.48, wid: 0.72, h: 0.42, body: '#ec4899', roof: '#f9a8d4' },
+    { axis: 'z', pos:  -8.5, lane: 7.95, dir:  1, speed: 3.4, len: 1.48, wid: 0.72, h: 0.44, body: '#06b6d4', roof: '#a5f3fc' },
+    { axis: 'z', pos:   1.0, lane: 7.95, dir:  1, speed: 3.1, len: 1.65, wid: 0.78, h: 0.56, body: '#8b5cf6', roof: '#ddd6fe' },
+    { axis: 'z', pos:   6.8, lane: 9.45, dir: -1, speed: 3.6, len: 1.50, wid: 0.74, h: 0.46, body: '#f97316', roof: '#fdba74' },
+    { axis: 'z', pos:  -2.2, lane: 9.45, dir: -1, speed: 3.3, len: 1.45, wid: 0.72, h: 0.42, body: '#f8fafc', roof: '#bae6fd' }
+  ];
+
+  // High-altitude drifting clouds BELOW Floor 20
   const CLOUDS = [
-    { x: -10, y: 1.9, z:  6.8, s: 1.3, spd: 0.32 },
-    { x:  -2, y: 2.6, z:  8.5, s: 1.5, spd: 0.24 },
-    { x:   7, y: 2.1, z:  7.2, s: 1.2, spd: 0.28 },
-    { x:  -8, y: 1.4, z: -6.2, s: 1.4, spd: 0.22 },
-    { x:   4, y: 1.6, z: -6.5, s: 1.3, spd: 0.26 },
-    { x:  10, y: 2.5, z:  1.8, s: 1.4, spd: 0.30 }
-  ];
-
-  // Miniature traffic moving along deep city avenues 20 floors below (y = 5.5)
-  const DEEP_CARS = [
-    { axis: 'x', pos: -12, lane: 7.8, dir:  1, speed: 3.8, col: '#f43f5e' },
-    { axis: 'x', pos:  -3, lane: 7.8, dir:  1, speed: 3.2, col: '#facc15' },
-    { axis: 'x', pos:   9, lane: 9.0, dir: -1, speed: 4.1, col: '#38bdf8' },
-    { axis: 'x', pos:   1, lane: 9.0, dir: -1, speed: 3.5, col: '#34d399' },
-    { axis: 'z', pos:  -7, lane: 8.6, dir:  1, speed: 3.4, col: '#a855f7' },
-    { axis: 'z', pos:   4, lane: 9.8, dir: -1, speed: 3.6, col: '#fb923c' }
+    { x: -11, y: 1.6, z:  6.4, s: 1.25, spd: 0.30 },
+    { x:  -1, y: 2.2, z:  8.4, s: 1.40, spd: 0.24 },
+    { x:   8, y: 1.8, z:  7.0, s: 1.20, spd: 0.28 },
+    { x:  -8, y: 1.2, z: -6.4, s: 1.35, spd: 0.22 },
+    { x:   5, y: 1.4, z: -6.6, s: 1.25, spd: 0.25 }
   ];
 
   const PEOPLE = Object.fromEntries(ROSTER.map((r) => [r.id, {
@@ -475,6 +629,7 @@
   let themeMode = 'day';
   let popupDeptId = null;
   let kanbanFilterStage = null;
+  let orgCardMode = false;
   let activeDelivCardId = null;
   let activeDelivKey = 'dept-trend';
   let yaw = -2.48, pitch = 0.56, zoom = 0.78;
@@ -491,33 +646,19 @@
     const dropZ = dst.z + (dst.z > src.z ? -0.58 : 0.62);
     p.mode = 'running'; p.carry = true; p.carryCol = col;
     if (sameDept) {
-      // Specialist -> Department Manager inside the same glass pod!
-      p.waypoints = [
-        { x: dropX, z: dropZ, speed: 2.7, pause: 650, dropHere: true },
-        { x: src.sx, z: src.sz, speed: 2.5, finishSeat: true }
-      ];
+      p.waypoints = [{ x: dropX, z: dropZ, speed: 2.7, pause: 650, dropHere: true }, { x: src.sx, z: src.sz, speed: 2.5, finishSeat: true }];
     } else {
-      // Department Manager -> CEO dieu-phoi via Central Hologram walkway!
-      p.waypoints = [
-        { x: src.x * 0.45, z: 0.05, speed: 3.2 },
-        { x: 0.0, z: -1.15, speed: 3.4 },
-        { x: dropX * 0.5, z: -2.15, speed: 3.1, pause: 800, dropHere: true },
-        { x: src.x * 0.45, z: 0.05, speed: 3.0 },
-        { x: src.sx, z: src.sz, speed: 2.9, finishSeat: true }
-      ];
+      p.waypoints = [{ x: src.x * 0.45, z: 0.05, speed: 3.2 }, { x: 0.0, z: -1.15, speed: 3.4 }, { x: dropX * 0.5, z: -2.15, speed: 3.1, pause: 800, dropHere: true }, { x: src.x * 0.45, z: 0.05, speed: 3.0 }, { x: src.sx, z: src.sz, speed: 2.9, finishSeat: true }];
     }
   }
 
-  // Trigger realistic 2-Tier Department Approval: all specialists in dept -> Manager -> CEO dieu-phoi!
   function triggerDeptApproval(deptId, cardId = 'LIVE', customMsg = '') {
     const dept = DEPT_MAP[deptId];
     if (!dept || deptId === 'dept-exec') return;
     const staff = ROSTER.filter((a) => a.dept === deptId && !a.isMgr);
     platform.deptStatus[deptId] = 'reviewing';
     renderUI();
-    staff.forEach((s, idx) => {
-      setTimeout(() => sendRunner(s.id, dept.managerId, dept.accent), idx * 260);
-    });
+    staff.forEach((s, idx) => { setTimeout(() => sendRunner(s.id, dept.managerId, dept.accent), idx * 260); });
     addEvent({ type: 'staff_submit', actor: staff.map((s) => s.short).join('+'), target: dept.managerId, card_id: cardId, status: 'running', msg: 'Chuyên viên ' + dept.name + ' nộp hồ sơ lên Trưởng phòng duyệt nội bộ' });
     setTimeout(() => {
       platform.deptStatus[deptId] = 'approved';
@@ -528,13 +669,12 @@
   }
 
   function gatherManagersAtHologram(active) {
-    const mgrs = ROSTER.filter((a) => a.isMgr);
-    mgrs.forEach((m, idx) => {
+    ROSTER.filter((a) => a.isMgr).forEach((m, idx, arr) => {
       const p = PEOPLE[m.id];
       if (active) {
-        const ang = (idx / mgrs.length) * Math.PI * 2 - Math.PI / 2;
+        const ang = (idx / arr.length) * Math.PI * 2 - Math.PI / 2;
         p.mode = 'running'; p.carry = !m.isCeo; p.carryCol = '#38bdf8';
-        p.waypoints = [{ x: Math.cos(ang) * 1.45, z: 0.05 + Math.sin(ang) * 1.15, speed: 3.0, pause: 999999 }];
+        p.waypoints = [{ x: Math.cos(ang) * 1.48, z: 0.05 + Math.sin(ang) * 1.18, speed: 3.0, pause: 999999 }];
       } else {
         p.pauseUntil = 0; p.carry = false;
         p.waypoints = [{ x: m.sx, z: m.sz, speed: 3.0, finishSeat: true }];
@@ -542,7 +682,6 @@
     });
   }
 
-  // FULL 5-DEPARTMENT 2-TIER WORKFLOW (Real Gemini AI if Key set, or Live Visual Demo!)
   async function runTwoTierWorkflow(title) {
     for (const t of runTimers) clearTimeout(t);
     runTimers = [];
@@ -562,40 +701,29 @@
 
     if (useAI) {
       try {
-        // 1. Dept Trend (Specialists -> TP R&D -> CEO)
         triggerDeptApproval('dept-trend', cardId, '⭐ TP R&D ký duyệt Trend Brief & Giá bán thật → nộp CEO');
         const trendOut = await callGemini('dept-trend', 'Chủ đề video TikTok công nghệ: "' + clean + '". Tổng hợp báo cáo 2 chuyên viên (Săn Trend + Săn Giá) và ký duyệt phòng R&D.');
-        card.deliverables['dept-trend'] = trendOut;
-        card.stage = 'script'; card.dept = 'dept-content'; card.metric = '1/5 TP duyệt ✓ → Phòng Nội Dung (4 NV)';
-        renderUI();
+        card.deliverables['dept-trend'] = trendOut; card.stage = 'script'; card.dept = 'dept-content'; card.metric = '1/5 TP duyệt ✓ → Phòng Nội Dung (4 NV)'; renderUI();
 
-        // 2. Dept Content (3 Specialists -> TP Biên Tập -> CEO)
         triggerDeptApproval('dept-content', cardId, '⭐ TP Biên Tập ký duyệt 3 Hook + Script + Affiliate → nộp CEO');
-        const contentOut = await callGemini('dept-content', 'Chủ đề: "' + clean + '". Dựa trên hồ sơ Phòng R&D đã duyệt:\n' + trendOut + '\nTổng hợp 3 chuyên viên (Biên Kịch + Hook 3s + Affiliate) và ký duyệt phòng Nội Dung.');
-        card.deliverables['dept-content'] = contentOut;
-        card.stage = 'qg'; card.dept = 'dept-policy'; card.metric = '2/5 TP duyệt ✓ → Phòng Chính Sách (3 NV)';
-        renderUI();
+        const contentOut = await callGemini('dept-content', 'Chủ đề: "' + clean + '". Hồ sơ Phòng R&D:\n' + trendOut + '\nTổng hợp 3 chuyên viên (Biên Kịch + Hook 3s + Affiliate) và ký duyệt.');
+        card.deliverables['dept-content'] = contentOut; card.stage = 'qg'; card.dept = 'dept-policy'; card.metric = '2/5 TP duyệt ✓ → Phòng Chính Sách (3 NV)'; renderUI();
 
-        // 3. Dept Policy (2 Specialists -> TP Kiểm Duyệt -> CEO)
         triggerDeptApproval('dept-policy', cardId, '⭐ TP Kiểm Duyệt ký SAFE PASS sạch từ cấm & bản quyền → nộp CEO');
         const policyOut = await callGemini('dept-policy', 'Kiểm duyệt chính sách & bản quyền cho hồ sơ Phòng Nội Dung:\n' + contentOut);
-        card.deliverables['dept-policy'] = policyOut;
-        card.stage = 'director'; card.dept = 'dept-studio'; card.metric = '3/5 TP SAFE PASS ✓ → Studio AI & Growth';
-        renderUI();
+        card.deliverables['dept-policy'] = policyOut; card.stage = 'director'; card.dept = 'dept-studio'; card.metric = '3/5 TP SAFE PASS ✓ → Studio AI & Growth'; renderUI();
 
-        // 4 & 5. Dept Studio + Dept Growth (parallel!)
         triggerDeptApproval('dept-studio', cardId, '⭐ GĐ Studio ký duyệt Prompt AI + CapCut + Âm thanh → nộp CEO');
         triggerDeptApproval('dept-growth', cardId, '⭐ TP Growth ký duyệt SEO + Seeding + KPI → nộp CEO');
         const [studioOut, growthOut] = await Promise.all([
-          callGemini('dept-studio', 'Chủ đề: "' + clean + '". Dựa trên kịch bản đã SAFE PASS:\n' + contentOut + '\nTổng hợp Họa Sĩ AI + CapCut + Âm Thanh và ký duyệt Studio.'),
-          callGemini('dept-growth', 'Chủ đề: "' + clean + '". Dựa trên kịch bản đã SAFE PASS:\n' + contentOut + '\nTổng hợp SEO & Đăng + Seeding Reply + Phân Tích và ký duyệt Growth.')
+          callGemini('dept-studio', 'Chủ đề: "' + clean + '". Kịch bản đã SAFE PASS:\n' + contentOut + '\nTổng hợp Họa Sĩ AI + CapCut + Âm Thanh và ký duyệt Studio.'),
+          callGemini('dept-growth', 'Chủ đề: "' + clean + '". Kịch bản đã SAFE PASS:\n' + contentOut + '\nTổng hợp SEO & Đăng + Seeding Reply + Phân Tích và ký duyệt Growth.')
         ]);
-        card.deliverables['dept-studio'] = studioOut;
-        card.deliverables['dept-growth'] = growthOut;
+        card.deliverables['dept-studio'] = studioOut; card.deliverables['dept-growth'] = growthOut;
         card.stage = 'done'; card.dept = 'dept-growth'; card.priority = 'PASS 5/5 TP'; card.metric = 'AI Thật • 5/5 Trưởng phòng ký → CEO Chốt';
         platform.project.health_score = Math.min(99, platform.project.health_score + 2);
-        platform.discussions.unshift({ actor: 'dieu-phoi', role: '👑 CEO dieu-phoi (Gemini AI)', time: nowHM(), text: 'Đã nhận đủ 5 chữ ký duyệt từ 5 Trưởng phòng cho [' + cardId + '] "' + clean + '"! Bấm "📄 Xem kết quả (5 Phòng)" ở Tab Kanban để đọc & copy trọn bộ.' });
-        addEvent({ type: 'ceo_pass', actor: 'dieu-phoi', target: 'all', card_id: cardId, status: 'done', msg: 'CEO dieu-phoi chốt FINAL PASS 5/5 cho ' + cardId + ' (đủ 5 chữ ký Trưởng phòng)!' });
+        platform.discussions.unshift({ actor: 'dieu-phoi', role: '👑 CEO dieu-phoi (Gemini AI)', time: nowHM(), text: 'Đã nhận đủ 5 chữ ký duyệt từ 5 Trưởng phòng cho [' + cardId + '] "' + clean + '"! Vào Tab Kanban bấm "📄 Xem kết quả (5 Phòng)" để đọc & copy trọn bộ.' });
+        addEvent({ type: 'ceo_pass', actor: 'dieu-phoi', target: 'all', card_id: cardId, status: 'done', msg: 'CEO dieu-phoi chốt FINAL PASS 5/5 cho ' + cardId + '!' });
         renderUI();
       } catch (err) {
         card.metric = 'Lỗi Gemini API: ' + err.message;
@@ -606,9 +734,8 @@
       return;
     }
 
-    // Live 2-Tier Visual Demo Mode across all 5 Departments!
     const seq = [
-      [300,  () => { triggerDeptApproval('dept-trend', cardId); card.deliverables['dept-trend'] = '[Demo Phòng R&D — 3 NV]\n• Săn Trend + Săn Giá hoàn tất so kèo giá cho "' + clean + '".\n⭐ TP R&D DUYỆT ✓ → Đã nộp CEO dieu-phoi (Gắn 🔑 Gemini API Key để AI viết thật 100%!).'; }],
+      [300,  () => { triggerDeptApproval('dept-trend', cardId); card.deliverables['dept-trend'] = '[Demo Phòng R&D — 3 NV]\n• Săn Trend + Săn Giá hoàn tất so kèo giá cho "' + clean + '".\n⭐ TP R&D DUYỆT ✓ → Đã nộp CEO dieu-phoi (Bấm 🔑 Cài đặt Gemini AI để AI viết thật 100%!).'; }],
       [2800, () => { card.stage = 'script'; card.dept = 'dept-content'; card.metric = '1/5 TP duyệt ✓ → Phòng Nội Dung'; triggerDeptApproval('dept-content', cardId); card.deliverables['dept-content'] = '[Demo Phòng Nội Dung — 4 NV]\n• Biên Kịch + Hook 3s + Affiliate hoàn tất kịch bản 55s & CTA giỏ hàng cho "' + clean + '".\n⭐ TP BIÊN TẬP DUYỆT ✓ → Đã nộp CEO dieu-phoi.'; }],
       [5400, () => { card.stage = 'qg'; card.dept = 'dept-policy'; card.metric = '2/5 TP duyệt ✓ → Phòng Chính Sách'; triggerDeptApproval('dept-policy', cardId); card.deliverables['dept-policy'] = '[Demo Phòng Chính Sách — 3 NV]\n• Quét Từ Cấm + Soi Bản Quyền xác nhận sạch chính sách TikTok Shop.\n⭐ TP KIỂM DUYỆT: SAFE PASS ✓ → Đã nộp CEO dieu-phoi.'; }],
       [8000, () => { card.stage = 'director'; card.dept = 'dept-studio'; card.metric = '3/5 TP SAFE ✓ → Phòng Studio AI'; triggerDeptApproval('dept-studio', cardId); card.deliverables['dept-studio'] = '[Demo Phòng Studio — 4 NV]\n• Họa Sĩ AI + CapCut AI + Âm Thanh khớp Timecode 9:16 cho "' + clean + '".\n⭐ GĐ STUDIO DUYỆT ✓ → Đã nộp CEO dieu-phoi.'; }],
@@ -619,18 +746,16 @@
 
   function updateWorld(dt, now) {
     CLOUDS.forEach((c) => { c.x += c.spd * dt; if (c.x > 16) c.x = -16; });
-    DEEP_CARS.forEach((c) => {
+    STREET_CARS.forEach((c) => {
       c.pos += c.dir * c.speed * dt;
-      if (c.axis === 'x') { if (c.dir > 0 && c.pos > 15) c.pos = -15; if (c.dir < 0 && c.pos < -15) c.pos = 15; }
-      else { if (c.dir > 0 && c.pos > 13) c.pos = -12; if (c.dir < 0 && c.pos < -12) c.pos = 13; }
+      if (c.axis === 'x') { if (c.dir > 0 && c.pos > 15.5) c.pos = -15.5; if (c.dir < 0 && c.pos < -15.5) c.pos = 15.5; }
+      else { if (c.dir > 0 && c.pos > 13.5) c.pos = -12.5; if (c.dir < 0 && c.pos < -12.5) c.pos = 13.5; }
     });
-
     ROSTER.forEach((r) => {
       const p = PEOPLE[r.id];
       if (p.waypoints.length === 0) {
         p.mode = 'sitting'; p.carry = false; p.facing = Math.PI;
         if (now > p.nextActionAt && !platform.project.meeting_active && !r.isCeo) {
-          // Autonomous 2-tier office motion: specialists report to their Manager; Managers report to CEO!
           const dept = DEPT_MAP[r.dept];
           if (!r.isMgr && dept) sendRunner(r.id, dept.managerId, dept.accent);
           else if (r.isMgr) sendRunner(r.id, 'dieu-phoi', '#22c55e');
@@ -666,8 +791,8 @@
     const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
     const rx = x * cy - z * sy, rz1 = x * sy + z * cy;
     const ry = y * cp - rz1 * sp, rz = y * sp + rz1 * cp;
-    const scale = Math.min(w, h) * 1.46 / (18.2 / zoom + rz);
-    return { sx: w / 2 + rx * scale, sy: h / 2 + ry * scale - 18, z: rz, scale };
+    const scale = Math.min(w, h) * 1.46 / (18.4 / zoom + rz);
+    return { sx: w / 2 + rx * scale, sy: h / 2 + ry * scale - 16, z: rz, scale };
   }
 
   function drawPoly(pts, fill, stroke, alpha = 1, lw = 1.1) {
@@ -701,80 +826,190 @@
     ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke(); ctx.restore();
   }
 
-  // Draw the dramatic 20-story Skyscraper Shaft plunging beneath Floor 20 + Skybridge!
-  function drawFloor20TowerShaft(isDay, t, w, h) {
-    const streetY = 5.6;
-    // Deep city ground & distant glowing avenues 20 floors below
-    drawPoly([proj(-18, streetY, -14, w, h), proj(18, streetY, -14, w, h), proj(18, streetY, 14, w, h), proj(-18, streetY, 14, w, h)], isDay ? '#b8d4e8' : '#030712');
-    drawPoly([proj(-16, streetY - 0.03, 7.1, w, h), proj(16, streetY - 0.03, 7.1, w, h), proj(16, streetY - 0.03, 9.7, w, h), proj(-16, streetY - 0.03, 9.7, w, h)], isDay ? '#64748b' : '#0f172a');
-    drawPoly([proj(7.9, streetY - 0.03, -12, w, h), proj(10.5, streetY - 0.03, -12, w, h), proj(10.5, streetY - 0.03, 12, w, h), proj(7.9, streetY - 0.03, 12, w, h)], isDay ? '#64748b' : '#0f172a');
+  // Draw detailed 3D Tree (trunk + 3-tier lush foliage)
+  function drawTree3D(x, baseY, z, s, w, h) {
+    drawBox(x, baseY, z, 0.20 * s, 0.58 * s, 0.20 * s, '#78350f', '#92400e', '#451a03', null, w, h);
+    drawBox(x, baseY - 0.52 * s, z, 0.92 * s, 0.50 * s, 0.92 * s, '#22c55e', '#16a34a', '#15803d', null, w, h);
+    drawBox(x, baseY - 0.94 * s, z, 0.68 * s, 0.42 * s, 0.68 * s, '#4ade80', '#22c55e', '#16a34a', null, w, h);
+    drawBox(x, baseY - 1.28 * s, z, 0.40 * s, 0.30 * s, 0.40 * s, '#86efac', '#4ade80', '#22c55e', null, w, h);
+  }
 
-    // Miniature glowing cars far below on Floor 0 streets
-    DEEP_CARS.forEach((c) => {
-      const cx = c.axis === 'x' ? c.pos : c.lane, cz = c.axis === 'x' ? c.lane : c.pos;
-      const pt = proj(cx, streetY - 0.12, cz, w, h);
-      ctx.save(); ctx.fillStyle = c.col;
-      if (!isDay) { ctx.shadowColor = c.col; ctx.shadowBlur = 8; }
-      ctx.fillRect(pt.sx - 4, pt.sy - 2, 8, 4); ctx.restore();
-    });
+  // Draw detailed 3D Car (chassis + angled cabin + headlights/taillights!)
+  function drawCar3D(c, streetY, isDay, w, h) {
+    const cx = c.axis === 'x' ? c.pos : c.lane, cz = c.axis === 'x' ? c.lane : c.pos;
+    const dx = c.axis === 'x' ? c.len : c.wid, dz = c.axis === 'x' ? c.wid : c.len;
+    drawBox(cx, streetY - 0.06, cz, dx, c.h, dz, c.body, c.body, '#1e293b', 'rgba(255,255,255,0.22)', w, h);
+    drawBox(cx, streetY - 0.06 - c.h, cz, dx * 0.58, 0.28, dz * 0.78, c.roof, '#38bdf8', '#0284c7', 'rgba(255,255,255,0.35)', w, h);
+    const hp = proj(c.axis === 'x' ? cx + c.dir * c.len * 0.52 : cx, streetY - 0.24, c.axis === 'x' ? cz : cz + c.dir * c.len * 0.52, w, h);
+    const tp = proj(c.axis === 'x' ? cx - c.dir * c.len * 0.52 : cx, streetY - 0.24, c.axis === 'x' ? cz : cz - c.dir * c.len * 0.52, w, h);
+    ctx.save();
+    ctx.fillStyle = '#fef9c3'; if (!isDay) { ctx.shadowColor = '#fef08a'; ctx.shadowBlur = 8; }
+    ctx.beginPath(); ctx.arc(hp.sx, hp.sy, 2.8, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#ef4444'; if (!isDay) { ctx.shadowColor = '#ef4444'; ctx.shadowBlur = 7; }
+    ctx.beginPath(); ctx.arc(tp.sx, tp.sy, 2.4, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
 
-    // Surrounding neighboring skyscrapers rising from streetY = 5.6!
-    SKY_TOWERS.slice().sort((a, b) => proj(b.x, 1.5, b.z, w, h).z - proj(a.x, 1.5, a.z, w, h).z).forEach((b) => {
-      const height = streetY - b.topY;
-      drawBox(b.x, streetY, b.z, b.dx, height, b.dz, isDay ? b.dTop : b.nTop, isDay ? b.dL : b.nL, isDay ? b.dR : b.nR, isDay ? 'rgba(100,116,139,0.28)' : 'rgba(56,189,248,0.16)', w, h);
-      // Glowing horizontal glass floor strips on neighboring towers
-      for (let fy = b.topY + 0.55; fy < streetY - 0.5; fy += 0.65) {
-        const a = proj(b.x - b.dx * 0.45, fy, b.z + b.dz * 0.51, w, h), c = proj(b.x + b.dx * 0.45, fy, b.z + b.dz * 0.51, w, h);
-        ctx.save(); ctx.strokeStyle = isDay ? 'rgba(255,255,255,0.45)' : b.win; ctx.globalAlpha = isDay ? 0.55 : 0.42; ctx.lineWidth = 1.6;
-        ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(c.sx, c.sy); ctx.stroke(); ctx.restore();
-      }
-      if (b.spire) {
-        const base = proj(b.x, b.topY, b.z, w, h), tip = proj(b.x, b.topY - 1.3, b.z, w, h);
-        ctx.save(); ctx.strokeStyle = isDay ? '#64748b' : '#38bdf8'; ctx.lineWidth = 1.8;
-        ctx.beginPath(); ctx.moveTo(base.sx, base.sy); ctx.lineTo(tip.sx, tip.sy); ctx.stroke();
-        // Blinking aviation beacon light
-        if (Math.sin(t * 3.2 + b.x) > 0) {
-          ctx.fillStyle = '#ef4444'; ctx.shadowColor = '#ef4444'; ctx.shadowBlur = 8;
-          ctx.beginPath(); ctx.arc(tip.sx, tip.sy, 2.8, 0, Math.PI * 2); ctx.fill();
-        }
+  // Draw Richly Detailed Multi-Tiered 3D Skyscraper (podium + glass window grid + setback crown + helipad/spire!)
+  function drawDetailedTower(b, streetY, isDay, t, w, h) {
+    const totalH = streetY - b.topY;
+    // Lower architectural base podium (wider by 0.5)
+    drawBox(b.x, streetY, b.z, b.dx + 0.5, 1.0, b.dz + 0.5, isDay ? '#cbd5e1' : '#1e293b', isDay ? '#94a3b8' : '#0f172a', isDay ? '#64748b' : '#090f1d', 'rgba(56,189,248,0.2)', w, h);
+    // Main skyscraper body
+    drawBox(b.x, streetY - 1.0, b.z, b.dx, totalH - 1.0, b.dz, isDay ? b.dTop : b.nTop, isDay ? b.dL : b.nL, isDay ? b.dR : b.nR, isDay ? 'rgba(71,85,105,0.34)' : 'rgba(56,189,248,0.22)', w, h);
+
+    // 3D Window Grid on BOTH visible facades (front + right side!)
+    const rows = Math.max(4, Math.floor((totalH - 1.4) / 0.62));
+    for (let r = 0; r < rows; r++) {
+      const fy = b.topY + 0.45 + r * 0.62;
+      for (let c = -1; c <= 1; c++) {
+        const wF = proj(b.x + c * (b.dx * 0.28), fy, b.z + b.dz * 0.51, w, h);
+        const wS = proj(b.x + b.dx * 0.51, fy, b.z + c * (b.dz * 0.28), w, h);
+        ctx.save();
+        ctx.fillStyle = isDay ? 'rgba(255,255,255,0.62)' : b.win;
+        ctx.globalAlpha = isDay ? 0.68 : (0.38 + ((r + c + 4) % 3) * 0.2);
+        ctx.fillRect(wF.sx - 3.5, wF.sy - 2.2, 7, 4.2);
+        ctx.fillRect(wS.sx - 3.0, wS.sy - 2.0, 6, 4.0);
         ctx.restore();
       }
-    });
+    }
 
-    // Soft floating clouds drifting BELOW Floor 20!
-    CLOUDS.forEach((cl) => {
-      const pt = proj(cl.x, cl.y, cl.z, w, h);
-      const r = 18 * cl.s * (pt.scale / 55);
-      ctx.save(); ctx.fillStyle = isDay ? 'rgba(255,255,255,0.68)' : 'rgba(56,189,248,0.08)';
-      ctx.beginPath(); ctx.ellipse(pt.sx, pt.sy, r * 1.7, r * 0.52, 0, 0, Math.PI * 2);
-      ctx.ellipse(pt.sx - r * 0.7, pt.sy - r * 0.15, r * 0.9, r * 0.42, 0, 0, Math.PI * 2);
-      ctx.ellipse(pt.sx + r * 0.8, pt.sy - r * 0.12, r * 0.85, r * 0.38, 0, 0, Math.PI * 2);
-      ctx.fill(); ctx.restore();
-    });
-
-    // Glowing Glass Skybridge connecting Floor 20 to adjacent left tower!
-    drawBox(-8.1, 0.25, -1.6, 3.8, 0.22, 1.4, isDay ? '#bae6fd' : '#0c4a6e', isDay ? '#38bdf8' : '#0284c7', isDay ? '#0284c7' : '#075985', '#38bdf8', w, h, 0.85);
-
-    // OUR OWN SKYSCRAPER SHAFT (Floors 1 → 19 plunging beneath Floor 20!)
-    drawBox(0, streetY, 0.1, 12.1, streetY - 0.18, 8.5, isDay ? '#94a3b8' : '#0f172a', isDay ? '#cbd5e1' : '#0c182c', isDay ? '#94a3b8' : '#070f1d', isDay ? 'rgba(56,189,248,0.4)' : 'rgba(56,189,248,0.35)', w, h);
-    // Illuminated Floor 19, 18, 17, 16, 15... horizontal glass ribs on front & right tower faces!
-    for (let fl = 0.75; fl < streetY - 0.4; fl += 0.65) {
-      const p1 = proj(-6.05, fl, 4.35, w, h), p2 = proj(6.05, fl, 4.35, w, h), p3 = proj(6.05, fl, -4.15, w, h);
-      ctx.save(); ctx.strokeStyle = isDay ? 'rgba(14,165,233,0.45)' : 'rgba(56,189,248,0.52)'; ctx.lineWidth = 1.6;
-      ctx.beginPath(); ctx.moveTo(p1.sx, p1.sy); ctx.lineTo(p2.sx, p2.sy); ctx.lineTo(p3.sx, p3.sy); ctx.stroke(); ctx.restore();
+    // Recessed Architectural Upper Crown + Glowing Neon Roof Trim
+    if (b.crown) {
+      drawBox(b.x, b.topY, b.z, b.dx * 0.68, 0.55, b.dz * 0.68, isDay ? '#f8fafc' : '#1e293b', isDay ? '#cbd5e1' : '#0f172a', isDay ? '#94a3b8' : '#090f1d', '#38bdf8', w, h);
+    }
+    if (b.helipad) {
+      const hp = proj(b.x, b.topY - (b.crown ? 0.56 : 0.02), b.z, w, h);
+      ctx.save(); ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.ellipse(hp.sx, hp.sy, 11, 6, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = '#38bdf8'; ctx.font = '800 8px monospace'; ctx.textAlign = 'center'; ctx.fillText('H', hp.sx, hp.sy + 3); ctx.restore();
+    }
+    if (b.spire) {
+      const topOff = b.crown ? 0.55 : 0;
+      const base = proj(b.x, b.topY - topOff, b.z, w, h), tip = proj(b.x, b.topY - topOff - 1.5, b.z, w, h);
+      ctx.save(); ctx.strokeStyle = isDay ? '#64748b' : '#38bdf8'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(base.sx, base.sy); ctx.lineTo(tip.sx, tip.sy); ctx.stroke();
+      if (Math.sin(t * 3.2 + b.x) > 0) {
+        ctx.fillStyle = '#ef4444'; ctx.shadowColor = '#ef4444'; ctx.shadowBlur = 9;
+        ctx.beginPath(); ctx.arc(tip.sx, tip.sy, 3.0, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
     }
   }
 
-  function drawHologramCore(t, w, h) {
+  // Draw Astronaut Space-Suit Display Tube (Sleek White Suit + Gold Visor inside glowing glass cylinder!)
+  function drawAstronautDisplayPod(x, z, t, w, h) {
+    // Glowing tech pedestal base
+    drawBox(x, 0, z, 0.85, 0.22, 0.85, '#0f172a', '#1e293b', '#020617', '#38bdf8', w, h);
+    // Astronaut Space Suit Figure inside!
+    const base = -0.22;
+    drawCap(x - 0.11, base - 0.42, z, x - 0.13, base - 0.04, z, '#e2e8f0', 5.2, w, h);
+    drawCap(x + 0.11, base - 0.42, z, x + 0.13, base - 0.04, z, '#e2e8f0', 5.2, w, h);
+    // White Space Suit Torso + NASA/Tech Chest Control Box
+    const tc = proj(x, base - 0.64, z, w, h);
+    ctx.save();
+    ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.roundRect(tc.sx - 10, tc.sy - 11, 20, 22, 6); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#0284c7'; ctx.fillRect(tc.sx - 5, tc.sy - 4, 10, 6);
+    ctx.fillStyle = '#ef4444'; ctx.fillRect(tc.sx - 4, tc.sy - 2, 3, 2);
+    ctx.fillStyle = '#22c55e'; ctx.fillRect(tc.sx + 1, tc.sy - 2, 3, 2);
+    ctx.restore();
+    // Space Helmet with iconic Golden Reflective Visor!
+    const hc = proj(x, base - 1.02, z, w, h);
+    ctx.save();
+    ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.arc(hc.sx, hc.sy, 10.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    const vg = ctx.createLinearGradient(hc.sx - 7, hc.sy - 5, hc.sx + 7, hc.sy + 5);
+    vg.addColorStop(0, '#fef08a'); vg.addColorStop(0.5, '#f59e0b'); vg.addColorStop(1, '#92400e');
+    ctx.fillStyle = vg; ctx.beginPath(); ctx.ellipse(hc.sx, hc.sy + 0.5, 7.2, 5.2, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.65)'; ctx.beginPath(); ctx.ellipse(hc.sx - 2.5, hc.sy - 1.5, 2.2, 1.2, -0.4, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    // Translucent Cyan Glass Display Tube Frame around Astronaut!
+    drawBox(x, -0.22, z, 0.78, 1.38, 0.78, 'rgba(56,189,248,0.16)', 'rgba(56,189,248,0.12)', 'rgba(14,165,233,0.10)', '#38bdf8', w, h, 0.72);
+  }
+
+  // Draw Futuristic Mini Starship Rocket Model on Pedestal!
+  function drawStarshipModel(x, z, t, w, h) {
+    drawBox(x, 0, z, 0.72, 0.20, 0.72, '#0f172a', '#1e293b', '#020617', '#a855f7', w, h);
+    const bot = proj(x, -0.22, z, w, h), mid = proj(x, -1.08, z, w, h), tip = proj(x, -1.48, z, w, h);
+    ctx.save();
+    // Fins
+    ctx.fillStyle = '#0284c7';
+    ctx.beginPath(); ctx.moveTo(bot.sx - 10, bot.sy); ctx.lineTo(bot.sx + 10, bot.sy); ctx.lineTo(bot.sx, bot.sy - 12); ctx.closePath(); ctx.fill();
+    // White Metallic Fuselage
+    ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(bot.sx - 6, bot.sy - 2); ctx.lineTo(mid.sx - 5, mid.sy); ctx.lineTo(tip.sx, tip.sy); ctx.lineTo(mid.sx + 5, mid.sy); ctx.lineTo(bot.sx + 6, bot.sy - 2); ctx.closePath(); ctx.fill(); ctx.stroke();
+    // Glowing Engine Thruster Base
+    ctx.fillStyle = '#38bdf8'; ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 10;
+    ctx.beginPath(); ctx.arc(bot.sx, bot.sy, 4.2 + Math.sin(t * 6) * 0.8, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  // Draw the entire Deep City (Grass Park, 2-Lane Roads, Crosswalks, 20 Trees, 10 3D Cars, 8 Detailed Skyscrapers, Clouds & Our Tower Shaft!)
+  function drawCityAndTowerShaft(isDay, t, w, h) {
+    const streetY = 4.6;
+    // Green Park Ground & Sidewalks 20 floors below
+    drawPoly([proj(-18, streetY, -14, w, h), proj(18, streetY, -14, w, h), proj(18, streetY, 14, w, h), proj(-18, streetY, 14, w, h)], isDay ? '#86efac' : '#0a1f18');
+    drawPoly([proj(-7.2, streetY - 0.02, -5.2, w, h), proj(7.2, streetY - 0.02, -5.2, w, h), proj(7.2, streetY - 0.02, 6.0, w, h), proj(-7.2, streetY - 0.02, 6.0, w, h)], isDay ? '#e2e8f0' : '#1e293b', 'rgba(0,0,0,0.08)');
+    // 2-Lane Asphalt Avenues
+    drawPoly([proj(-18, streetY - 0.01, 6.1, w, h), proj(18, streetY - 0.01, 6.1, w, h), proj(18, streetY - 0.01, 9.3, w, h), proj(-18, streetY - 0.01, 9.3, w, h)], isDay ? '#475569' : '#0f172a');
+    drawPoly([proj(7.2, streetY - 0.01, -14, w, h), proj(10.3, streetY - 0.01, -14, w, h), proj(10.3, streetY - 0.01, 14, w, h), proj(7.2, streetY - 0.01, 14, w, h)], isDay ? '#475569' : '#0f172a');
+
+    // Dashed Lane Dividers & Zebra Crosswalks!
+    ctx.save(); ctx.strokeStyle = isDay ? '#f8fafc' : '#fbbf24'; ctx.lineWidth = 2; ctx.globalAlpha = 0.88;
+    for (let x = -16; x < 6.4; x += 1.6) { const a = proj(x, streetY - 0.03, 7.7, w, h), b = proj(x + 0.85, streetY - 0.03, 7.7, w, h); ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke(); }
+    for (let z = -12; z < 5.2; z += 1.6) { const a = proj(8.75, streetY - 0.03, z, w, h), b = proj(8.75, streetY - 0.03, z + 0.85, w, h); ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke(); }
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3;
+    for (let k = 0; k < 5; k++) { const a = proj(5.6, streetY - 0.03, 6.45 + k * 0.62, w, h), b = proj(6.6, streetY - 0.03, 6.45 + k * 0.62, w, h); ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke(); }
+    ctx.restore();
+
+    // Depth-sorted City Elements (8 Detailed Skyscrapers + 20 3D Trees + 10 3D Cars + Our Tower Shaft)
+    const cityList = [];
+    SKY_TOWERS.forEach((b) => cityList.push({ z: proj(b.x, 1.5, b.z, w, h).z, draw: () => drawDetailedTower(b, streetY, isDay, t, w, h) }));
+    STREET_TREES.forEach((tr) => cityList.push({ z: proj(tr.x, streetY - 0.6, tr.z, w, h).z, draw: () => drawTree3D(tr.x, streetY, tr.z, tr.s, w, h) }));
+    STREET_CARS.forEach((c) => {
+      const cx = c.axis === 'x' ? c.pos : c.lane, cz = c.axis === 'x' ? c.lane : c.pos;
+      cityList.push({ z: proj(cx, streetY - 0.3, cz, w, h).z, draw: () => drawCar3D(c, streetY, isDay, w, h) });
+    });
+
+    // Our own 20-story Skyscraper Shaft plunging down to streetY = 4.6
+    cityList.push({ z: proj(0, streetY * 0.5, 0.1, w, h).z, draw: () => {
+      drawBox(0, streetY, 0.1, 12.1, streetY - 0.18, 8.5, isDay ? '#94a3b8' : '#0f172a', isDay ? '#cbd5e1' : '#0c182c', isDay ? '#94a3b8' : '#070f1d', isDay ? 'rgba(56,189,248,0.45)' : 'rgba(56,189,248,0.38)', w, h);
+      for (let fl = 0.68; fl < streetY - 0.3; fl += 0.58) {
+        const p1 = proj(-6.05, fl, 4.35, w, h), p2 = proj(6.05, fl, 4.35, w, h), p3 = proj(6.05, fl, -4.15, w, h);
+        ctx.save(); ctx.strokeStyle = isDay ? 'rgba(14,165,233,0.48)' : 'rgba(56,189,248,0.55)'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(p1.sx, p1.sy); ctx.lineTo(p2.sx, p2.sy); ctx.lineTo(p3.sx, p3.sy); ctx.stroke(); ctx.restore();
+      }
+    } });
+
+    cityList.sort((a, b) => b.z - a.z).forEach((x) => x.draw());
+
+    // Drifting High-Altitude Clouds floating below Floor 20!
+    CLOUDS.forEach((cl) => {
+      const pt = proj(cl.x, cl.y, cl.z, w, h);
+      const r = 17 * cl.s * (pt.scale / 55);
+      ctx.save(); ctx.fillStyle = isDay ? 'rgba(255,255,255,0.65)' : 'rgba(56,189,248,0.08)';
+      ctx.beginPath(); ctx.ellipse(pt.sx, pt.sy, r * 1.7, r * 0.52, 0, 0, Math.PI * 2);
+      ctx.ellipse(pt.sx - r * 0.7, pt.sy - r * 0.14, r * 0.85, r * 0.40, 0, 0, Math.PI * 2);
+      ctx.ellipse(pt.sx + r * 0.8, pt.sy - r * 0.12, r * 0.80, r * 0.36, 0, 0, Math.PI * 2);
+      ctx.fill(); ctx.restore();
+    });
+
+    // Glowing Glass Skybridge connecting Floor 20 to adjacent left tower
+    drawBox(-8.1, 0.25, -1.6, 3.8, 0.22, 1.4, isDay ? '#bae6fd' : '#0c4a6e', isDay ? '#38bdf8' : '#0284c7', isDay ? '#0284c7' : '#075985', '#38bdf8', w, h, 0.85);
+  }
+
+  // Space-Tech Central Hologram Planet & Orbiting Satellite Core!
+  function drawSpaceHologramCore(t, w, h) {
     const cx = 0, cz = 0.05;
     drawBox(cx, 0, cz, 2.35, 0.14, 1.85, '#0b1426', '#1e293b', '#020617', '#38bdf8', w, h);
     ctx.save();
     for (let ring = 0; ring < 3; ring++) {
-      const r = (ring === 0 ? 0.78 : ring === 1 ? 0.52 : 0.28) + Math.sin(t * 2.5 + ring) * 0.03;
+      const r = (ring === 0 ? 0.78 : ring === 1 ? 0.52 : 0.30) + Math.sin(t * 2.5 + ring) * 0.03;
       ctx.beginPath();
       for (let i = 0; i <= 32; i++) {
         const a = (i / 32) * Math.PI * 2 + t * (ring % 2 === 0 ? 0.5 : -0.8);
-        const pt = proj(cx + Math.cos(a) * r, -0.16 - ring * 0.08, cz + Math.sin(a) * r * 0.85, w, h);
+        const pt = proj(cx + Math.cos(a) * r, -0.16 - ring * 0.06, cz + Math.sin(a) * r * 0.85, w, h);
         if (i === 0) ctx.moveTo(pt.sx, pt.sy); else ctx.lineTo(pt.sx, pt.sy);
       }
       ctx.strokeStyle = ring === 1 ? '#a855f7' : '#38bdf8';
@@ -782,16 +1017,23 @@
     }
     ctx.restore();
 
-    [-1.02, 1.02].forEach((ox) => {
-      drawBox(cx + ox, -0.14, cz - 0.62, 0.30, 1.05, 0.34, '#1e293b', '#0f172a', '#020617', '#38bdf8', w, h);
-      for (let row = 0; row < 4; row++) {
-        const lp = proj(cx + ox, -0.34 - row * 0.20, cz - 0.42, w, h);
-        ctx.save(); ctx.fillStyle = (Math.sin(t * 4 + row + ox) > 0) ? '#22d3ee' : '#22c55e'; ctx.fillRect(lp.sx - 4.5, lp.sy, 9, 2.2); ctx.restore();
-      }
-    });
+    // Floating Glowing Holographic Planet (Saturn-style ringed globe + orbiting mini satellite!)
+    const gp = proj(cx, -0.78 + Math.sin(t * 2.2) * 0.06, cz, w, h);
+    ctx.save();
+    const pg = ctx.createRadialGradient(gp.sx - 6, gp.sy - 6, 2, gp.sx, gp.sy, 17);
+    pg.addColorStop(0, '#e0f2fe'); pg.addColorStop(0.5, '#0ea5e9'); pg.addColorStop(1, '#312e81');
+    ctx.fillStyle = pg; ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 16;
+    ctx.beginPath(); ctx.arc(gp.sx, gp.sy, 16, 0, Math.PI * 2); ctx.fill();
+    // Tilted Planetary Hologram Ring
+    ctx.strokeStyle = '#a855f7'; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.ellipse(gp.sx, gp.sy, 27, 8, -0.25, 0, Math.PI * 2); ctx.stroke();
+    // Orbiting mini moon / satellite
+    const satX = gp.sx + Math.cos(t * 2.4) * 26, satY = gp.sy + Math.sin(t * 2.4) * 8;
+    ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(satX, satY, 3.2, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
 
     const approvedCnt = Object.values(platform.deptStatus).filter((s) => s === 'approved').length;
-    const sp = proj(cx, -1.35, cz - 0.05, w, h);
+    const sp = proj(cx, -1.52, cz - 0.05, w, h);
     ctx.save();
     ctx.fillStyle = 'rgba(8, 16, 34, 0.92)'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.7;
     ctx.shadowColor = '#0ea5e9'; ctx.shadowBlur = 12;
@@ -800,36 +1042,46 @@
     ctx.font = '800 13.5px ui-monospace, monospace'; ctx.fillStyle = '#38bdf8';
     ctx.fillText(approvedCnt + ' / 5 TP KÝ DUYỆT', sp.sx, sp.sy - 1);
     ctx.font = '600 10.5px system-ui, sans-serif'; ctx.fillStyle = '#cbd5e1';
-    ctx.fillText('LÕI HOLOGRAM • TẦNG 20', sp.sx, sp.sy + 13);
+    ctx.fillText('HÀNH TINH HOLOGRAM • T20', sp.sx, sp.sy + 13);
     ctx.restore();
   }
 
-  function drawHighTechWalls(isDay, w, h) {
+  function drawHighTechWalls(isDay, t, w, h) {
     const glassTint = isDay ? 'rgba(224,242,254,0.34)' : 'rgba(56,189,248,0.10)';
     const glassEdge = isDay ? 'rgba(14,165,233,0.58)' : 'rgba(56,189,248,0.50)';
-    const wallH = 3.15;
+    const wallH = 3.2;
 
-    // Back & Left Panoramic Glass Curtain Walls
     drawPoly([proj(-6.3, 0, -4.4, w, h), proj(6.3, 0, -4.4, w, h), proj(6.3, -wallH, -4.4, w, h), proj(-6.3, -wallH, -4.4, w, h)], glassTint, glassEdge, 1, 1.8);
     drawPoly([proj(-6.3, 0, -4.4, w, h), proj(-6.3, 0, 4.6, w, h), proj(-6.3, -wallH, 4.6, w, h), proj(-6.3, -wallH, -4.4, w, h)], glassTint, glassEdge, 1, 1.8);
 
-    // Front & Right Clear Glass Sky-Deck Balustrades (low safety glass so panoramic view stays open!)
+    // Constellation Starfield Glowing Dots etched on the Back Glass Curtain Wall!
+    ctx.save();
+    for (let i = 0; i < 12; i++) {
+      const sx = -5.5 + i * 1.0, sy = -0.9 - ((i * 7) % 5) * 0.42;
+      const pt = proj(sx, sy, -4.36, w, h);
+      ctx.fillStyle = i % 2 === 0 ? '#38bdf8' : '#a855f7';
+      ctx.globalAlpha = 0.55 + Math.sin(t * 2 + i) * 0.3;
+      ctx.beginPath(); ctx.arc(pt.sx, pt.sy, 2.0, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+
+    // Front & Right Clear Glass Sky-Deck Balustrades
     drawPoly([proj(-6.3, 0, 4.6, w, h), proj(6.3, 0, 4.6, w, h), proj(6.3, -0.52, 4.6, w, h), proj(-6.3, -0.52, 4.6, w, h)], isDay ? 'rgba(186,230,253,0.22)' : 'rgba(56,189,248,0.10)', '#38bdf8', 1, 1.4);
     drawPoly([proj(6.3, 0, -4.4, w, h), proj(6.3, 0, 4.6, w, h), proj(6.3, -0.52, 4.6, w, h), proj(6.3, -0.52, -4.4, w, h)], isDay ? 'rgba(186,230,253,0.22)' : 'rgba(56,189,248,0.10)', '#38bdf8', 1, 1.4);
 
-    // Smart Electronic Glass Dividers separating the 5 Departments!
+    // Smart Electronic Glass Dividers
     const divCol = isDay ? 'rgba(14,165,233,0.12)' : 'rgba(56,189,248,0.12)';
     drawPoly([proj(-6.2, 0, -1.0, w, h), proj(-2.4, 0, -1.0, w, h), proj(-2.4, -1.15, -1.0, w, h), proj(-6.2, -1.15, -1.0, w, h)], divCol, '#0891b2', 1, 1.2);
     drawPoly([proj(2.4, 0, -1.0, w, h), proj(6.2, 0, -1.0, w, h), proj(6.2, -1.15, -1.0, w, h), proj(2.4, -1.15, -1.0, w, h)], divCol, '#9333ea', 1, 1.2);
 
-    // Back Left Holographic HUD TV (widened cleanly so title never clips)
-    const tv = proj(-3.1, -2.35, -4.32, w, h);
+    // Back Left Holographic Mission Control HUD TV
+    const tv = proj(-3.1, -2.4, -4.32, w, h);
     const approvedCnt = Object.values(platform.deptStatus).filter((s) => s === 'approved').length;
     ctx.save();
     ctx.fillStyle = 'rgba(10,18,36,0.92)'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.8;
-    ctx.beginPath(); ctx.roundRect(tv.sx - 108, tv.sy - 29, 216, 56, 8); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.roundRect(tv.sx - 110, tv.sy - 29, 220, 56, 8); ctx.fill(); ctx.stroke();
     ctx.fillStyle = '#38bdf8'; ctx.font = '800 11px system-ui, sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText('TECH TOWER TẦNG 20 • 19 AGENT', tv.sx, tv.sy - 13);
+    ctx.fillText('SPACE TOWER TẦNG 20 • 19 AGENT', tv.sx, tv.sy - 13);
     ctx.textAlign = 'left';
     ctx.fillStyle = '#ffffff'; ctx.font = '800 15px ui-monospace, monospace';
     ctx.fillText(approvedCnt + '/5', tv.sx - 86, tv.sy + 9);
@@ -839,15 +1091,14 @@
     ctx.fillText('TP DUYỆT     KPI       LOG', tv.sx - 86, tv.sy + 21);
     ctx.restore();
 
-    // Back Right 5-Department Approval Status Matrix Board (widened & centered)
-    const mb = proj(3.1, -2.35, -4.32, w, h);
+    // Back Right 5-Department Approval Matrix Board
+    const mb = proj(3.1, -2.4, -4.32, w, h);
     ctx.save();
-    ctx.fillStyle = 'rgba(10,18,36,0.90)'; ctx.strokeStyle = '#60a5fa'; ctx.lineWidth = 1.5;
+    ctx.fillStyle = 'rgba(10,18,36,0.90)'; ctx.strokeStyle = '#a855f7'; ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.roundRect(mb.sx - 78, mb.sy - 27, 156, 52, 8); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#93c5fd'; ctx.font = '700 10px system-ui, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillStyle = '#c4b5fd'; ctx.font = '700 10px system-ui, sans-serif'; ctx.textAlign = 'center';
     ctx.fillText('TRẠNG THÁI 5 PHÒNG BAN', mb.sx, mb.sy - 13);
-    const deptIds = ['dept-trend', 'dept-content', 'dept-policy', 'dept-studio', 'dept-growth'];
-    deptIds.forEach((did, idx) => {
+    ['dept-trend', 'dept-content', 'dept-policy', 'dept-studio', 'dept-growth'].forEach((did, idx) => {
       const st = platform.deptStatus[did];
       ctx.fillStyle = st === 'approved' ? '#22c55e' : st === 'reviewing' ? '#f59e0b' : '#38bdf8';
       ctx.beginPath(); ctx.roundRect(mb.sx - 58 + idx * 24, mb.sy - 3, 18, 20, 4); ctx.fill();
@@ -856,13 +1107,13 @@
     });
     ctx.restore();
 
-    // Clean Neon Facade Sign mounted on the glass tower front shaft below Floor 20!
+    // Clean Neon Facade Sign mounted on the front glass shaft below Floor 20
     const f20 = proj(-1.2, 1.85, 4.48, w, h);
     ctx.save();
     ctx.fillStyle = 'rgba(10,18,36,0.94)'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.6;
-    ctx.beginPath(); ctx.roundRect(f20.sx - 74, f20.sy - 12, 148, 23, 6); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.roundRect(f20.sx - 80, f20.sy - 12, 160, 23, 6); ctx.fill(); ctx.stroke();
     ctx.fillStyle = '#38bdf8'; ctx.font = '800 11px ui-monospace, monospace'; ctx.textAlign = 'center';
-    ctx.fillText('TECH TOWER • TẦNG 20', f20.sx, f20.sy + 3.5);
+    ctx.fillText('SPACE TOWER • TẦNG 20', f20.sx, f20.sy + 3.5);
     ctx.restore();
   }
 
@@ -881,11 +1132,13 @@
     drawCap(p.x - rx * 0.09, hipY, p.z - rz * 0.09, p.x - rx * 0.09 + fx * (isSit ? 0.16 : swing), floorY - 0.03, p.z - rz * 0.09 + fz * (isSit ? 0.16 : swing), ag.pants, 4.4 * sz, w, h);
     drawCap(p.x + rx * 0.09, hipY, p.z + rz * 0.09, p.x + rx * 0.09 + fx * (isSit ? 0.16 : -swing), floorY - 0.03, p.z + rz * 0.09 + fz * (isSit ? 0.16 : -swing), ag.pants, 4.4 * sz, w, h);
 
+    // Space-Tech White-Trimmed Jacket Uniform!
     const tc = proj(p.x, (hipY + shY) * 0.5, p.z, w, h), tW = Math.max(7.2, 0.17 * sz * tc.scale), tH = Math.max(8.5, 0.19 * sz * tc.scale);
     ctx.save();
     const tG = ctx.createLinearGradient(tc.sx - tW, tc.sy - tH, tc.sx + tW, tc.sy + tH);
     tG.addColorStop(0, ag.accent); tG.addColorStop(1, ag.suit);
     ctx.fillStyle = tG; ctx.beginPath(); ctx.roundRect(tc.sx - tW, tc.sy - tH, tW * 2, tH * 2, 6); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 1; ctx.stroke();
     if (ag.tie) { ctx.fillStyle = ag.tie; ctx.fillRect(tc.sx - 1.3, tc.sy - tH + 2, 2.6, 8); }
     ctx.restore();
 
@@ -907,6 +1160,11 @@
     ctx.fillStyle = ag.skin; ctx.beginPath(); ctx.arc(hc.sx, hc.sy, hR, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = ag.style === 'cap' ? ag.accent : ag.hair;
     ctx.beginPath(); ctx.arc(hc.sx, hc.sy - hR * 0.14, hR * 1.03, Math.PI * 1.04, Math.PI * 1.96); ctx.fill();
+    // Futuristic Cyan Space Visor Accent on Managers & CEO!
+    if (ag.isMgr) {
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.arc(hc.sx, hc.sy - hR * 0.06, hR * 1.15, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke();
+    }
     const blink = (now > p.blinkAt && now < p.blinkAt + 120); if (now > p.blinkAt + 120) p.blinkAt = now + 2600 + Math.random() * 3600;
     if (!blink) {
       const eY = hc.sy + hR * 0.08, eX = hR * 0.33;
@@ -916,8 +1174,6 @@
 
     hitTargets.push({ deptId: ag.dept, x: hc.sx, y: hc.sy + 10, r: 28 });
 
-    // Smart Anti-Clutter Labeling for 19 Characters:
-    // CEO + 5 Managers ALWAYS show crisp executive badges; 13 Specialists show sleek badges when running OR when their department is selected!
     const deptSelected = popupDeptId === ag.dept;
     const showFullLabel = ag.isCeo || ag.isMgr || isRun || deptSelected;
 
@@ -940,7 +1196,6 @@
         ctx.fillStyle = '#ffffff'; ctx.fillRect(hc.sx - 2.5, by - 12, 5, 6);
       }
     } else {
-      // Sleek minimal high-tech status orb above resting specialist
       ctx.fillStyle = ag.accent; ctx.beginPath(); ctx.arc(hc.sx, hc.sy - hR - 7, 3.6, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1; ctx.stroke();
     }
@@ -953,16 +1208,26 @@
     updateWorld(dt, now);
     const w = canvas.clientWidth, h = canvas.clientHeight, isDay = themeMode === 'day';
 
-    // 1. High-Altitude Sky Gradient (Floor 20 Panorama!)
+    // 1. Sky Gradient (with subtle stars in Night Space mode!)
     const g = ctx.createLinearGradient(0, 0, 0, h);
     if (isDay) { g.addColorStop(0, '#7dd3fc'); g.addColorStop(0.45, '#cfe9fb'); g.addColorStop(1, '#eef5fc'); }
     else { g.addColorStop(0, '#020617'); g.addColorStop(0.50, '#0a162d'); g.addColorStop(1, '#112240'); }
     ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
 
-    // 2. Deep Street Level (20 floors below), Neighboring Skyscrapers, Clouds & Our Tower Shaft!
-    drawFloor20TowerShaft(isDay, t, w, h);
+    if (!isDay) {
+      ctx.save(); ctx.fillStyle = '#e0f2fe';
+      for (let i = 0; i < 36; i++) {
+        const sx = ((i * 197) % 997) / 997 * w, sy = ((i * 89) % 419) / 419 * (h * 0.48);
+        ctx.globalAlpha = 0.35 + Math.sin(t * 2 + i) * 0.35;
+        ctx.fillRect(sx, sy, 2, 2);
+      }
+      ctx.restore();
+    }
 
-    // 3. Floor 20 High-Tech Titanium & Glass Penthouse Slab + Glowing Cyan Circuit Grid!
+    // 2. Detailed 3D City (Roads, 10 3D Cars, 20 3D Trees, 8 Multi-Tiered Skyscrapers, Clouds & Tower Shaft!)
+    drawCityAndTowerShaft(isDay, t, w, h);
+
+    // 3. Floor 20 Titanium-Glass Space-Tech Deck + Glowing Circuit Grid
     drawBox(0, 0.22, 0.1, 12.6, 0.22, 9.0, isDay ? '#f1f6fc' : '#0e192e', isDay ? '#cbd5e1' : '#070f1d', isDay ? '#94a3b8' : '#050a14', '#38bdf8', w, h);
     ctx.save();
     ctx.strokeStyle = isDay ? 'rgba(2,132,199,0.16)' : 'rgba(56,189,248,0.20)'; ctx.lineWidth = 1;
@@ -970,24 +1235,33 @@
     for (let z = -4.0; z <= 4.1; z += 0.9) { const a = proj(-6.2, 0, z, w, h), b = proj(6.2, 0, z, w, h); ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke(); }
     ctx.restore();
 
-    // 4. 5 Glowing High-Tech Department Floor Zones + CEO Podium
+    // 4. 5 Glowing Department Pods + CEO Executive Podium
     DEPTS.forEach((d) => {
-      const [x1, x2, z1, z2] = d.pod;
-      const isSel = popupDeptId === d.id;
-      const st = platform.deptStatus[d.id];
+      const [x1, x2, z1, z2] = d.pod, isSel = popupDeptId === d.id, st = platform.deptStatus[d.id];
       drawPoly([proj(x1, -0.01, z1, w, h), proj(x2, -0.01, z1, w, h), proj(x2, -0.01, z2, w, h), proj(x1, -0.01, z2, w, h)], d.accent, isSel ? '#facc15' : (st === 'approved' ? '#22c55e' : d.accent), isSel ? 0.24 : 0.11, isSel ? 2.2 : 1.2);
     });
     drawBox(0, 0, -3.20, 2.4, 0.20, 1.45, '#0f172a', '#1e293b', '#020617', '#38bdf8', w, h);
 
-    // 5. Glass Curtain Walls, Dividers & Holographic Wall LED Displays!
-    drawHighTechWalls(isDay, w, h);
+    // 5. Glass Curtain Walls, Starfield Etching & Mission Control HUDs
+    drawHighTechWalls(isDay, t, w, h);
 
     trails.forEach((tr) => { const pt = proj(tr.x, -0.02, tr.z, w, h); ctx.save(); ctx.fillStyle = tr.col; ctx.globalAlpha = tr.life * 0.42; ctx.beginPath(); ctx.arc(pt.sx, pt.sy, 2.8 * tr.life + 1, 0, Math.PI * 2); ctx.fill(); ctx.restore(); });
 
     const list = [];
-    list.push({ z: proj(0, -0.4, 0.05, w, h).z, draw: () => drawHologramCore(t, w, h) });
+    // Space-Tech Astronaut Decor inside Floor 20:
+    // 2 Standing Astronaut Space-Suit Display Tubes flanking CEO Suite!
+    list.push({ z: proj(-1.95, -0.6, -3.65, w, h).z, draw: () => drawAstronautDisplayPod(-1.95, -3.65, t, w, h) });
+    list.push({ z: proj( 1.95, -0.6, -3.65, w, h).z, draw: () => drawAstronautDisplayPod( 1.95, -3.65, t, w, h) });
+    // Mini Starship Rocket Model on Pedestal + Indoor Hydroponic Bio-Trees!
+    list.push({ z: proj(-1.85, -0.6, -1.65, w, h).z, draw: () => drawStarshipModel(-1.85, -1.65, t, w, h) });
+    list.push({ z: proj( 1.85, -0.5, -1.65, w, h).z, draw: () => {
+      drawBox(1.85, 0, -1.65, 0.65, 0.30, 0.65, '#f8fafc', '#cbd5e1', '#94a3b8', '#38bdf8', w, h);
+      drawTree3D(1.85, -0.30, -1.65, 0.52, w, h);
+    } });
+    // Central Rotating Ringed Hologram Planet Core!
+    list.push({ z: proj(0, -0.4, 0.05, w, h).z, draw: () => drawSpaceHologramCore(t, w, h) });
 
-    // 19 Futuristic Tech Desks (Managers have wider glowing desks + Approval Gate Lamp!)
+    // 19 Futuristic Tech Desks
     ROSTER.forEach((ag) => {
       const by = ag.elevated ? -0.20 : 0;
       const wDesk = ag.isCeo ? 1.55 : ag.isMgr ? 1.18 : 0.92;
@@ -1039,13 +1313,11 @@
       '</div>'
     ).join('');
 
-    const btnApp = document.getElementById('popApprove');
-    btnApp.style.display = deptId === 'dept-exec' ? 'none' : 'inline-block';
-
+    document.getElementById('popApprove').style.display = deptId === 'dept-exec' ? 'none' : 'inline-block';
     const popup = document.getElementById('deptPopup');
     const wrap = canvas.parentElement.getBoundingClientRect();
     const sideRight = (clickX || wrap.width * 0.5) < wrap.width * 0.52;
-    popup.style.left = (sideRight ? Math.max(12, wrap.width - 318) : 14) + 'px';
+    popup.style.left = (sideRight ? Math.max(12, wrap.width - 324) : 14) + 'px';
     popup.style.top = '54px';
     popup.classList.add('open');
   }
@@ -1074,6 +1346,35 @@
     document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('active', t.dataset.tab === tabName));
     document.querySelectorAll('.view').forEach((v) => v.classList.toggle('active', v.id === 'view-' + tabName));
     if (tabName === 'office') resize();
+  }
+
+  function renderWorkTable() {
+    const filterDept = document.getElementById('workFilterDept').value;
+    const rows = ROSTER.filter((a) => filterDept === 'all' || a.dept === filterDept);
+    document.getElementById('workTbody').innerHTML = rows.map((m) => {
+      const dept = DEPT_MAP[m.dept];
+      const st = platform.deptStatus[m.dept];
+      const trClass = m.isCeo ? 'row-ceo' : (m.isMgr ? 'row-mgr' : '');
+      const levelPill = m.isCeo
+        ? '<span class="pill p-run">👑 CEO Chốt Cuối</span>'
+        : m.isMgr
+          ? '<span class="pill p-gold">⭐ Trưởng Phòng (Quyền duyệt)</span>'
+          : '<span class="pill">Chuyên viên thực thi</span>';
+      const stBadge = m.isCeo
+        ? '<span class="pill p-done">Sẵn sàng chốt 5/5</span>'
+        : st === 'approved'
+          ? '<span class="pill p-done">✓ Đã ký duyệt</span>'
+          : '<span class="pill p-warn">⏳ Đang rà nội bộ</span>';
+      return '<tr class="' + trClass + '">' +
+        '<td><strong style="color:' + dept.accent + ';">' + dept.name + '</strong></td>' +
+        '<td><strong>' + (m.isCeo ? '👑 ' : m.isMgr ? '⭐ ' : '') + m.name + '</strong><div class="muted mono">' + m.id + '</div></td>' +
+        '<td>' + levelPill + '</td>' +
+        '<td>' + m.role + '</td>' +
+        '<td><strong>' + m.deliverable + '</strong></td>' +
+        '<td>' + m.approver + '</td>' +
+        '<td>' + stBadge + '</td>' +
+      '</tr>';
+    }).join('');
   }
 
   function renderUI() {
@@ -1134,11 +1435,8 @@
       b.onclick = () => {
         const card = platform.cards.find((c) => c.id === b.dataset.move);
         if (!card) return;
-        const fromDept = b.dataset.dept;
-        card.stage = b.dataset.next;
-        card.metric = '⭐ Trưởng phòng đã ký duyệt chuyển khâu';
-        triggerDeptApproval(fromDept, card.id);
-        renderUI();
+        card.stage = b.dataset.next; card.metric = '⭐ Trưởng phòng đã ký duyệt chuyển khâu';
+        triggerDeptApproval(b.dataset.dept, card.id); renderUI();
       };
     });
 
@@ -1147,14 +1445,15 @@
       if (c) renderDelivTabs(c);
     }
 
-    // Tab 4: 5-Department Org Chart (19 Agents)
+    // Work Breakdown Table & Card Org Grid
+    renderWorkTable();
     document.getElementById('orgGrid').innerHTML = DEPTS.map((d) => {
       const members = ROSTER.filter((a) => a.dept === d.id);
       const st = platform.deptStatus[d.id];
       return '<div class="dept-card" style="border-top:3px solid ' + d.accent + ';">' +
         '<div class="row"><strong>' + d.name + '</strong><span class="pill ' + (d.id === 'dept-exec' ? 'p-run' : st === 'approved' ? 'p-done' : 'p-warn') + '">' + (d.id === 'dept-exec' ? '1 CEO' : (members.length + ' NV • ' + (st === 'approved' ? 'Đã duyệt ✓' : 'Đang rà'))) + '</span></div>' +
         members.map((m) =>
-          '<div class="staff-item ' + (m.isMgr ? 'staff-mgr' : '') + '"><div class="row"><strong>' + (m.isCeo ? '👑 ' : m.isMgr ? '⭐ ' : '• ') + m.name + '</strong><span class="muted mono">' + m.id + '</span></div><div class="muted" style="margin-top:2px;">' + m.role + '</div></div>'
+          '<div class="staff-item ' + (m.isMgr ? 'staff-mgr' : '') + '"><div class="row"><strong>' + (m.isCeo ? '👑 ' : m.isMgr ? '⭐ ' : '• ') + m.name + '</strong><span class="muted mono">' + m.id + '</span></div><div class="muted" style="margin-top:2px;">' + m.role + '</div><div class="muted" style="margin-top:3px;"><strong>Đầu ra:</strong> ' + m.deliverable + '</div></div>'
         ).join('') +
       '</div>';
     }).join('');
@@ -1164,11 +1463,31 @@
     ).join('');
   }
 
-  // Wire all controls
+  // Event Bindings
   document.querySelectorAll('.tab').forEach((t) => { t.onclick = () => switchTab(t.dataset.tab); });
   document.getElementById('popClose').onclick = () => { popupDeptId = null; document.getElementById('deptPopup').classList.remove('open'); renderUI(); };
   document.getElementById('popApprove').onclick = () => { if (popupDeptId) triggerDeptApproval(popupDeptId, 'LIVE'); };
-  document.getElementById('popKanban').onclick = () => { const d = DEPT_MAP[popupDeptId]; kanbanFilterStage = d ? d.stage : null; switchTab('kanban'); renderUI(); };
+  document.getElementById('popWorkTable').onclick = () => {
+    document.getElementById('workFilterDept').value = popupDeptId || 'all';
+    switchTab('strategy'); renderWorkTable();
+  };
+  document.getElementById('workFilterDept').onchange = renderWorkTable;
+  document.getElementById('btnToggleOrgView').onclick = () => {
+    orgCardMode = !orgCardMode;
+    document.getElementById('workTableWrap').style.display = orgCardMode ? 'none' : 'block';
+    document.getElementById('orgGrid').style.display = orgCardMode ? 'grid' : 'none';
+    document.getElementById('btnToggleOrgView').textContent = orgCardMode ? '📋 Xem dạng Bảng chi tiết' : '🗂️ Xem dạng Thẻ Phòng';
+  };
+  document.getElementById('btnExportCsv').onclick = () => {
+    const header = ['Phòng ban', 'Mã Agent', 'Chức danh', 'Cấp bậc', 'Nhiệm vụ cụ thể', 'Đầu ra bàn giao', 'Người kiểm duyệt'];
+    const esc = (v) => '"' + String(v || '').replace(/"/g, '""') + '"';
+    const lines = [header.map(esc).join(',')].concat(ROSTER.map((m) => [
+      DEPT_MAP[m.dept].name, m.id, m.name, m.isCeo ? 'CEO Chốt Cuối' : m.isMgr ? 'Trưởng Phòng (Quyền duyệt)' : 'Chuyên viên', m.role, m.deliverable, m.approver
+    ].map(esc).join(',')));
+    const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'bang_phan_chia_cong_viec_19_agent.csv'; a.click();
+  };
+
   document.getElementById('btnClearFilter').onclick = () => { kanbanFilterStage = null; renderUI(); };
   document.getElementById('btnResetDemo').onclick = () => { platform = defaultPlatform(); renderUI(); };
   document.getElementById('btnExportJsonl').onclick = () => {
@@ -1210,17 +1529,15 @@
   document.getElementById('btnTheme').onclick = () => {
     themeMode = themeMode === 'day' ? 'night' : 'day';
     document.body.setAttribute('data-theme', themeMode);
-    document.getElementById('btnTheme').textContent = themeMode === 'day' ? '🏙️ Tầng 20 Sáng-Kính' : '🌃 Tầng 20 Đêm Cyberpunk';
+    document.getElementById('btnTheme').textContent = themeMode === 'day' ? '🏙️ Tầng 20 Sáng-Kính' : '🌃 Tầng 20 Đêm Vũ Trụ';
   };
   document.getElementById('btnSprint').onclick = () => {
-    ['dept-trend', 'dept-content', 'dept-policy', 'dept-studio', 'dept-growth'].forEach((d, idx) => {
-      setTimeout(() => triggerDeptApproval(d, '2-TIER'), idx * 550);
-    });
+    ['dept-trend', 'dept-content', 'dept-policy', 'dept-studio', 'dept-growth'].forEach((d, idx) => { setTimeout(() => triggerDeptApproval(d, '2-TIER'), idx * 550); });
   };
   document.getElementById('btnMeeting').onclick = () => {
     platform.project.meeting_active = !platform.project.meeting_active;
     gatherManagersAtHologram(platform.project.meeting_active);
-    addEvent({ type: 'meeting', actor: 'dieu-phoi', target: 'all', status: 'running', msg: platform.project.meeting_active ? 'Triệu tập họp 5 Trưởng phòng quanh Lõi Hologram Tầng 20!' : 'Kết thúc họp 5 Trưởng phòng.' });
+    addEvent({ type: 'meeting', actor: 'dieu-phoi', target: 'all', status: 'running', msg: platform.project.meeting_active ? 'Triệu tập họp 5 Trưởng phòng quanh Hành tinh Hologram Tầng 20!' : 'Kết thúc họp 5 Trưởng phòng.' });
     renderUI();
   };
   document.getElementById('btnQuickRun').onclick = () => { switchTab('office'); runTwoTierWorkflow('Review Edifier Lolli Spark (1,5tr) vs JBL Tune Buds 2 mùa 12.12'); };
@@ -1241,7 +1558,7 @@
     renderUI();
     if (geminiConfig.apiKey) {
       try {
-        const reply = await callGemini('dieu-phoi', 'Chỉ đạo của chủ kênh tại Trụ sở Tầng 20 (5 Phòng ban, 19 Agent): "' + val + '". Hãy chỉ đạo ngắn gọn Trưởng phòng nào chịu trách nhiệm duyệt trước khi nộp lại CEO.');
+        const reply = await callGemini('dieu-phoi', 'Chỉ đạo của chủ kênh tại Trụ sở Phi hành gia Tầng 20 (5 Phòng ban, 19 Agent): "' + val + '". Hãy chỉ đạo ngắn gọn Trưởng phòng nào chịu trách nhiệm duyệt trước khi nộp lại CEO.');
         platform.discussions.unshift({ actor: 'dieu-phoi', role: '👑 CEO dieu-phoi (Gemini AI)', time: nowHM(), text: reply });
       } catch (err) {
         platform.discussions.unshift({ actor: 'dieu-phoi', role: 'Cảnh báo Gemini', time: nowHM(), text: 'Lỗi Gemini API: ' + err.message });
