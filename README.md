@@ -1,19 +1,13 @@
-# DIEU-PHOI TECH STUDIO — Văn Phòng 3D 9 Agent & Gemini AI
+# DIEU-PHOI TECH TOWER • Tầng 20 — 5 Phòng Ban (19 Agent AI)
 
-Nền tảng quản trị kênh TikTok công nghệ với **9 Agent AI 3D** hoạt động đồng bộ cùng bảng Kanban 5 khâu, Hộp thoại Xem kết quả AI (7/7 giao phẩm) và luồng sự kiện `events.jsonl`.
+Trụ sở **Cao ốc Công nghệ Tầng 20** quản trị kênh TikTok công nghệ với **5 Phòng ban — 19 Nhân sự AI** vận hành theo **cơ chế Duyệt 2 Tầng bắt buộc**:
 
-## Biên chế 9 Agent
-1. **CEO `dieu-phoi`** — Điều phối trung tâm & Quality Gate 5 tiêu chí
-2. **Săn Trend** (`tiktok-tech-trend-researcher`) — R&D sản phẩm & giá thị trường
-3. **Biên Kịch** (`tiktok-tech-scriptwriter`) — Kịch bản nhịp nhanh & 3 Hook A/B/C
-4. **Affiliate Shop** (`tiktok-tech-affiliate-closer`) — CTA giỏ hàng TikTok Shop & comment ghim
-5. **Kiểm Duyệt** (`tiktok-tech-policy-guard`) — Quét từ cấm TikTok Shop & bản quyền nhạc
-6. **Họa Sĩ AI** (`tiktok-tech-visual-ai-artist`) — Thumbnail 9:16, Spec Card & Prompt B-roll AI
-7. **Đạo Diễn CapCut** (`tiktok-tech-video-director`) — Shotlist CapCut 9:16 nhịp 2–4s
-8. **SEO & Đăng Bài** (`tiktok-tech-seo-publisher`) — TikTok Search SEO, Cover Text & Hashtag 3 tầng
-9. **Phân Tích Kênh** (`tiktok-tech-channel-analyst`) — Retention 3s, GPM & Feedback Loop
+> **Chuyên viên (13 NV) → Trưởng phòng ký `DUYỆT PHÒNG ✓` (5 TP) → CEO `dieu-phoi` chốt Quality Gate cuối!**
 
-## Cách kích hoạt chạy AI thật
-1. Mở trang web và bấm nút **🔑 Cài đặt Gemini AI** ở góc trên.
-2. Lấy API Key miễn phí tại `https://aistudio.google.com/apikey` và dán vào ô cài đặt (Key chỉ lưu trong `localStorage` trên trình duyệt của riêng bạn).
-3. Gõ chủ đề video bất kỳ để cả 9 phòng tự động sản xuất trọn bộ giao phẩm!
+## Sơ đồ 5 Phòng Ban (19 Agent)
+1. **👑 Ban Điều Hành CEO (1):** `dieu-phoi` — Điều phối trung tâm & chốt Quality Gate 5/5.
+2. **🔭 Phòng Săn Trend & Giá (3):** ⭐ `TP R&D` (`mgr-trend`) duyệt bài của `Săn Trend` + `Săn Giá & So Kèo`.
+3. **✍️ Phòng Nội Dung & Affiliate (4):** ⭐ `TP Biên Tập` (`mgr-content`) duyệt bài của `Biên Kịch` + `Hook 3s` + `Affiliate Shop`.
+4. **🎬 Phòng Studio AI & CapCut (4):** ⭐ `GĐ Studio` (`mgr-studio`) duyệt bài của `Họa Sĩ AI` + `CapCut AI` + `Thiết Kế Âm Thanh`.
+5. **🛡️ Phòng Chính Sách & Bản Quyền (3):** ⭐ `TP Kiểm Duyệt` (`mgr-policy`) ký `SAFE PASS` cho `Quét Từ Cấm` + `Soi Bản Quyền`.
+6. **🚀 Phòng Tăng Trưởng & SEO (4):** ⭐ `TP Growth` (`mgr-growth`) duyệt bài của `SEO & Đăng Bài` + `Seeding Reply` + `Phân Tích Kênh`.
