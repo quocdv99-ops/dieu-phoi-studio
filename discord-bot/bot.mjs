@@ -215,18 +215,44 @@ const slashCommands = [
     .setDescription('Hiển thị sơ đồ 5 Phòng ban — 19 Agent AI tại Trụ sở Tầng 20')
 ].map((c) => c.toJSON());
 
+let loginError = '';
+
+async function registerGuildCommands(guild) {
+  const rest = new REST({ version: '10' }).setToken(DISCORD_BOT_TOKEN);
+  try {
+    await rest.put(Routes.applicationGuildCommands(client.user.id, guild.id), { body: slashCommands });
+    console.log(`✅ Đã bật ngay lệnh /giaoviec, /trangthai, /sodophong tại Server: "${guild.name}"`);
+  } catch (err) {
+    console.error(`⚠️ Không đăng ký được lệnh ở Server "${guild.name}": ${err.message} (Hãy mời lại Bot có tick cả "bot" và "applications.commands"!)`);
+  }
+}
+
 client.once(Events.ClientReady, async () => {
+  loginError = '';
   console.log(`✅ DIEU-PHOI Discord Bot đã online: ${client.user.tag} (${GEMINI_API_KEY ? 'Gemini AI: ' + GEMINI_MODEL : 'Demo Mode'})`);
   if (GEMINI_API_KEY && !GEMINI_API_KEY.startsWith('AIza')) {
     console.warn('⚠️ CẢNH BÁO: GEMINI_API_KEY của bạn không bắt đầu bằng "AIza..." — có thể bạn dán nhầm Project ID (gen-lang-client-...). Nếu /giaoviec báo lỗi, hãy lấy mã "AIza..." tại https://aistudio.google.com/apikey');
   }
+
   const rest = new REST({ version: '10' }).setToken(DISCORD_BOT_TOKEN);
-  try {
-    await rest.put(Routes.applicationCommands(client.user.id), { body: slashCommands });
-    console.log('✅ Đã đăng ký Slash Commands: /giaoviec, /trangthai, /sodophong');
-  } catch (err) {
-    console.error('⚠️ Lỗi đăng ký Slash Commands:', err.message);
+  // Clear global commands to avoid duplicates, then register instantly per Server!
+  await rest.put(Routes.applicationCommands(client.user.id), { body: [] }).catch(() => {});
+
+  const guilds = [...client.guilds.cache.values()];
+  if (guilds.length === 0) {
+    console.warn('⚠️ Bot hiện CHƯA ở trong Server Discord nào! Hãy vào Discord Developer Portal -> OAuth2 -> URL Generator (tick "bot" + "applications.commands") để mời Bot vào Server của bạn.');
+    // Fallback global registration so commands are ready once invited
+    await rest.put(Routes.applicationCommands(client.user.id), { body: slashCommands }).catch(() => {});
+  } else {
+    for (const guild of guilds) {
+      await registerGuildCommands(guild);
+    }
   }
+});
+
+client.on(Events.GuildCreate, async (guild) => {
+  console.log(`🎉 Bot vừa tham gia Server mới: "${guild.name}"`);
+  await registerGuildCommands(guild);
 });
 
 client.on('interactionCreate', async (interaction) => {
@@ -382,6 +408,8 @@ if (PORT > 0) {
         service: 'dieu-phoi-discord-bot',
         bot: client.user?.tag || 'connecting',
         ready: client.isReady(),
+        guilds: client.guilds.cache.size,
+        loginError: loginError || undefined,
         mode: GEMINI_API_KEY ? `Gemini AI (${GEMINI_MODEL})` : 'Demo Mode',
         activeJobs: jobs.size,
         uptimeSec: Math.round(process.uptime())
@@ -409,4 +437,7 @@ function shutdown(signal) {
 process.on('SIGINT', () => shutdown('SIGINT'));
 process.on('SIGTERM', () => shutdown('SIGTERM'));
 
-client.login(DISCORD_BOT_TOKEN);
+client.login(DISCORD_BOT_TOKEN).catch((err) => {
+  loginError = err?.message || String(err);
+  console.error('❌ Đăng nhập Discord thất bại:', loginError, '— Hãy kiểm tra lại DISCORD_BOT_TOKEN trong mục Environment trên Render!');
+});
